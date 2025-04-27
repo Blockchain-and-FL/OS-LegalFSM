@@ -1,0 +1,46 @@
+1. Effective Date and Term
+The Agreement shall come into effect on the Effective Date, which is the date of the last signature on the last page of this Agreement.
+
+This Agreement will continue in full force for ten (10) years from the Launch (the "Initial Term"), or the date of expiry of the last valid patent of the Licensed Product, whichever comes later, subject to clauses 19.2, 19.3, 19.4, and 19.5.
+
+2. License and Development Rights
+The Licensor grants the Licensee an exclusive, fee-bearing, non-transferable distribution right of the Licensed Product in the Territory during the Term (the "Distribution").
+
+The Licensor grants the Licensee an exclusive, royalty-free, non-transferable license to the Licensor's Patents and Trademarks to register, import, export, store, handle, commercialize, promote, distribute, and sell the Licensed Product during the Term, without the right to sublicense (the "License").
+
+The Licensor grants the Licensee an exclusive, royalty-bearing, non-transferable license to the Intellectual Property (except Patents and Trademarks) and the Developed Intellectual Property, and a right to obtain the technology transfer of the Know-How to manufacture the Licensed Product in the Territory during the Term, pursuant to the conditions set forth in Article 2.3 and elsewhere in this Agreement (the "Technology Transfer"), all without the right to sublicense.
+
+3. Technology Transfer and Royalties
+For the Technology Transfer and the License granted under Article 2.1(iii), the Licensee shall pay the Licensor royalties on the annual Net Sales in the Territory according to the following table:
+
+Annual Net Sales under $10 million: 7%
+
+10 million to 20 million: 8%
+20 million to 30 million: 9%
+
+$30 million and above: 10%
+
+4. Termination and Change of Control
+In the event of a Change of Control of the Licensor, the Agreement may be terminated by the Licensee.
+
+In the event of a Change of Control of the Licensee, the Agreement may be terminated by the Licensor with immediate effect without any compensation to the Licensee or any other parties.
+
+5. Assignment and Sublicensing
+Neither Party may assign or transfer this Agreement or any rights or obligations hereunder without the prior written consent of the other Party, except that the Licensor may assign this Agreement to an Affiliate or in connection with a transfer or sale of all or substantially all of its assets related to the Licensed Product or the business relating thereto, or in the event of its merger, consolidation, or change in control.
+
+The Licensee shall not be entitled to assign the License or any of its rights under this Agreement or to grant any sub-licenses.
+
+6. Post-Termination Obligations
+Upon termination, the Licensee may sell off all previously purchased Licensed Products still in their warehouses within six (6) months, subject to the terms of this Agreement, including reporting and royalty payments.
+
+The Licensee shall transfer all Marketing Authorizations to the Licensor or a designated third party within 90 days of termination.
+
+7. Records and Audit
+The Licensee shall retain records for ten (10) years following a given reporting period.
+
+The Licensor may audit the Licensee's records with thirty (30) days' prior written notice to verify the accuracy of reports and payments.
+
+8. Liability and Indemnification
+Each Party shall only be liable for direct losses incurred by the other Party as a direct consequence of a negligent or intentional breach of this Agreement and shall not be liable for any punitive or indirect damages.
+
+Neither Party shall be liable for any claim under this Agreement which is capable of remedy unless the other Party has given written notice of the breach and the breaching Party has failed to remedy the breach within sixty (60) days.

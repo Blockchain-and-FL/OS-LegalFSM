@@ -1,0 +1,26 @@
+JOINT DEVELOPMENT AGREEMENT
+
+This JOINT DEVELOPMENT AGREEMENT (the "Agreement") is entered into by and between:
+
+FuelCell Energy, Inc. ("FCE")
+ExxonMobil Research and Engineering Company ("ExxonMobil")
+Effective Date: October 31, 2019
+Term: Two (2) years, unless earlier terminated in accordance with this Agreement.
+
+Governing Law:
+The validity and interpretation of this Agreement and the legal relations of the Parties to it will be governed by the laws of the State of New York without recourse to its conflicts of law rules.
+
+Technology Usage Restrictions:
+FCE may only conduct authorized work using Generation 1 Technology for Carbon Capture Applications and Generation 2 Technology for Power and Hydrogen Applications with prior written approval from ExxonMobil. During the term of this Agreement, FCE shall not independently or with third parties, use Generation 1 Technology for Carbon Capture Applications or Generation 2 Technology outside the scope of this Agreement without ExxonMobil's written approval.
+
+Termination:
+Either Party may terminate this Agreement or any part of a Project for any reason and at any time upon giving the other Party sixty (60) days' prior written notice.
+
+Change in Control:
+In the event of a Change in Control of FCE, ExxonMobil may terminate this Agreement upon fifteen (15) days' written notice without penalty.
+
+Ownership of Program Results and Patents:
+FCE hereby assigns to ExxonMobil all rights, title, and interest in Program Results. FCE will cooperate with ExxonMobil in the filing and prosecution of Program Patents and will cause its employees to assign their rights in such patents to ExxonMobil.
+
+Assignment and License Grants:
+The Agreement is not assignable by either Party without prior written consent, except that ExxonMobil may assign this Agreement to its Affiliates, and FCE may assign it to its wholly-owned subsidiaries. ExxonMobil grants FCE a non-exclusive, royalty-free license to practice Program Results for Power and Hydrogen Applications, and FCE grants ExxonMobil the same rights for Generation 2 Technology in Carbon Capture Applications.

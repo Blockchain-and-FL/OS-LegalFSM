@@ -1,0 +1,110 @@
+contract initialization:
+    <partyA>: "Janssen Biotech, Inc."
+    <partyB>: "Immunomedics, Inc."
+    <partyA.signed>: false
+    <partyB.signed>: false
+    <execDate>: "2019-04-05"
+    <endDate>: "2020-03-31"
+    <terminationDate>: null
+    <violationDate>: null
+    <competingProd>: false
+    <competingApproval>: false
+    <isAcquired>: false
+    <salesReq>: false
+    <minSales>: 10000000
+    <serviceFee>: 0
+    <auditNoticeDate>: null
+    <auditStatus>: "inactive"
+
+
+
+on draft:
+    initial: true
+    next_state: active
+    actor: Either Party
+    event: sign_agreement
+    actions:
+        - update <partyA.signed> to true if current actor is partyA
+        - update <partyB.signed> to true if current actor is partyB
+        - if both <partyA.signed> and <partyB.signed>:
+            - if between <execDate> and <endDate>:
+                - transit to active
+
+on active:
+    next_state: expired
+    event: check_effective_period
+    guards: after <endDate>
+
+on active:
+    next_state: violated
+    event: check_competing_products
+    actor: partyA
+    input: <competingApproval>, <competingProd>
+    guards: <competingApproval> is false and <competingProd> is true
+    actions:
+        - update <violationDetails> to "Marketing of competing product"
+        - record <violationDate>
+
+on active:
+    next_state: violated
+    event: check_employment_restriction
+    actor: partyB
+    input: <employeeViolation>
+    guards: <employeeViolation> is true
+    actions:
+        - update <violationDetails> to "Employment solicitation violation"
+        - record <violationDate>
+
+
+on active:
+    event: check_safety_records
+    actor: partyB
+    input: <safetyRecordsDestroyed>
+    guards: <safetyRecordsDestroyed> is true
+    actions:
+        - update <violationDetails> to "Failure to notify before record destruction"
+        - record <violationDate>
+
+on active:
+    next_state: terminated
+    event: check_acquisition
+    actor: Either Party
+    input: <isAcquired>, <salesReq>
+    guards: <isAcquired> is true and <salesReq> is true
+    actions: record <terminationDate>
+
+on active:
+    event: check_service_fee
+    actor: partyA
+    input: <netSalesQuarterly>, <baselineSales>
+    guards: <netSalesQuarterly> > <baselineSales>
+    actions:
+        - calculate <serviceFee> based on <netSalesQuarterly> - <baselineSales>
+        - transfer <serviceFee> to partyB
+
+
+on active:
+    next_state: terminated
+    event: check_sales_activity
+    actor: partyA
+    input: <salesAchieved>, <minSalesRequired>
+    guards: <salesAchieved> < <minSalesRequired>
+    actions: record <terminationDate>
+
+on active:
+    next_state: violated
+    event: check_ip_ownership
+    actor: partyB
+    input: <ipOwnershipClaimed>
+    guards: <ipOwnershipClaimed> is true
+    actions:
+        - update <violationDetails> to "IP ownership violation"
+        - record <violationDate>
+
+on active:
+    event: perform_audit
+    actor: partyA
+    input: <auditRequest>
+    guards: <auditRequest> is true
+    actions:  update <auditStatus> as completed
+

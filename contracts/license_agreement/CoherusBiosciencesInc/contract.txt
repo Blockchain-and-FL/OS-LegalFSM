@@ -1,0 +1,32 @@
+Key Clauses from the Agreement
+Term & Termination
+
+"Except as otherwise specified... shall remain in full force for ten (10) years after the First Commercial Sale... and shall automatically renew perpetually unless terminated under Section 15.2."
+
+Exclusive License Grant
+
+"Bioeq grants Licensee an exclusive, milestone- and royalty-bearing license under Licensed Technology to Commercialize Licensed Products in the Territory."
+
+Competitive Restrictions
+
+"During the term, neither Party shall Commercialize any New Product in the Territory except as permitted herein."
+
+Termination for Change of Control
+
+"If Licensee enters a definitive agreement leading to a Competitor Change of Control and fails to divest Competitive Products, Bioeq may terminate within 60 days."
+
+Royalty Payments
+
+"Prior to [], royalties of []% on Gross Margins; post-[], royalties of []%."
+
+Audit Rights
+
+"Bioeq may inspect Licensee's records once annually via an independent auditor."
+
+Post-Termination Obligations
+
+"Licensee shall transfer Regulatory Approvals to Bioeq within [**] days and provide transition support."*
+
+Liability Limitation
+
+"Neither Party shall be liable for consequential damages except for Third Party Claims or breaches of confidentiality."

@@ -1,0 +1,58 @@
+合同逻辑整理
+1. 合同双方
+
+供应方: Cremer Oleo GmbH & Co KG ("Cremer")
+采购方: Ultragenyx Pharmaceutical Inc. ("Ultragenyx")
+2. 合同生效与期限
+
+生效日期: 合同在签署当日生效（2012 年 11 月 19 日）。
+初始期限: 合同有效期 三年，即至 2015 年 11 月 19 日。
+自动续约: 之后合同自动续期，每次续约 两年，除非某一方在当前合同期满前 至少三个月 书面通知另一方不再续约。
+3. 适用法律
+
+本合同以及 Cremer 和 Ultragenyx 之间的任何法律关系均适用 德国联邦共和国法律。
+4. 供货与采购义务
+
+排他性协                                                                                                                                                      议:
+Cremer 需 全球范围内 独家供应 Ultragenyx 该产品。
+Ultragenyx 需 全球范围内 独家从 Cremer 采购该产品。
+5. 价格调整机制
+
+价格 由双方 每合同年度 协商确定。
+价格涨幅不能超过 []** 或 []%（以较高者为准）。
+6. 质量保证与产品合规性
+
+如果产品不符合 产品规格 或 GMP（药品生产质量管理规范），Ultragenyx 有权在收到产品及相关文件后 [*] 天内** 书面通知 Cremer 拒收产品（潜在缺陷不受此期限限制）。
+7. 责任限制
+
+间接损害免责: 双方不得索赔 特殊、间接或后果性损失，包括但不限于 利润损失、预期收益损失、商誉损失 等。
+责任范围: Cremer 仅对 故意不当行为或重大过失 负责。
+
+1. Contracting Parties
+
+Supplier: Cremer Oleo GmbH & Co KG ("Cremer")
+Buyer: Ultragenyx Pharmaceutical Inc. ("Ultragenyx")
+2. Effective Date & Term
+
+Effective Date: The contract becomes effective on the date of execution (November 19, 2012).
+Initial Term: The agreement remains in force for three years, ending on November 19, 2015.
+Automatic Renewal: The agreement automatically renews for additional two-year periods, unless either party provides written notice of non-renewal at least three months before the expiration of the then-current term.
+3. Governing Law
+
+The agreement and any legal relations between Cremer and Ultragenyx shall be governed by the laws of the Federal Republic of Germany.
+4. Exclusive Supply & Purchase Obligations
+
+Exclusive Supply Agreement:
+Cremer shall exclusively supply Ultragenyx worldwide with the product.
+Ultragenyx shall purchase the product exclusively from Cremer worldwide.
+5. Pricing Adjustment Mechanism
+
+Pricing shall be agreed every contract year.
+The price increase shall not exceed []** or []% (whichever is higher).
+6. Quality Assurance & Product Compliance
+
+If the product does not conform to the Product Specifications and/or GMP (Good Manufacturing Practice), Ultragenyx may reject the product by providing written notice to Cremer within [*] days** after receipt of the product and all documentation (except for latent defects, which are not subject to this period).
+7. Liability Limitation
+
+Exclusion of Indirect Damages: Neither party shall be liable for any special, indirect, or consequential losses, including loss of profit, anticipated savings, or goodwill.
+Liability Cap: Cremer’s liability under this agreement is limited to intentional misconduct or gross negligence.

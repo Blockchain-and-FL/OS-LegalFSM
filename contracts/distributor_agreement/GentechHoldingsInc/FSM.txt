@@ -1,0 +1,135 @@
+contract initialization:
+    <partyA.name>: "B & C General Warehouse Corporation LLC"
+    <partyB.name>: "Distributor"
+    <partyA.signed>: false
+    <partyB.signed>: false
+    <executionDate>: "2019-08-01"
+    <effectivePeriod>: 3 * 365 days
+    <terminationNoticeDate>: null
+    <terminationDate>: null
+    <renewDate>: null
+    <endDate>: null
+    <violatedDate>: null
+    <renewNoticeDate>: null
+    <isRenewed>: false
+    <renewNoticePeriod>: 90 days
+    <renewPeriod>: 3 * 365 days
+    <terminationNoticePeriod>: 90 days
+    <exclusiveDistribution>: true
+    <priceAdjustmentNoticePeriod>: 90 days
+    <priceEachYear>: []
+    <priceIncreaseLimit>: 5%
+    <minimumPriceGuarantee>: true
+    <intellectualPropertyRights>: <partyA.name>
+    <productDefectNoticePeriod>: 7 days
+
+state transitions:
+
+on draft:
+    initial: true
+    next_state: active
+    actor: Either Party
+    event: sign_agreement
+    actions:
+        - update <partyA.signed> to true if current actor is partyA
+        - update <partyB.signed> to true if current actor is partyB
+        - if both <partyA.signed> and <partyB.signed>:
+            - update <executionDate> to current block timestamp
+            - update <endDate> to <executionDate> + <effectivePeriod>
+            - update <nextPriceIncreaseDate> to <executionDate> + 365 days
+
+on active:
+    next_state: expired
+    event: check_agreement_expiration
+    guards: after <executionDate> + <effectivePeriod> and <isRenewed> is false
+    actions:
+        - update <terminationDate> to current block timestamp
+
+on active:
+    event: renew_notice
+    guards: before <endDate> - <renewNoticePeriod>
+    actor: <partyB.name>
+    actions:
+        - update <renewNoticeDate> to current block timestamp
+        - update <endDate> to <endDate> + <renewPeriod>
+        - update <isRenewed> as true
+
+on active:
+    event: first_year_price
+    actor: <partyA.name>
+    input: <firstYearPrice>
+    guards: after 365 days of <executionDate> and <priceEachYear> is null
+    actions: add <firstYearPrice> to <priceEachYear>
+
+on active:
+    event: request_price_adjustment
+    actor: <partyA.name>
+    input: <price>
+    guards:
+        - within <priceAdjustmentNoticePeriod> before <nextPriceIncreaseDate>
+        - the increase rate of <price> towards (last year price of <priceEachYear>) is no greater than <priceIncreaseLimit> if <priceEachYear> is not null
+    actions:
+        - update <nextPriceIncreaseDate> as <nextPriceIncreaseDate> + 365 days
+        - add <price> to <priceEachYear>
+
+on active:
+    next_state: violated
+    event: breach_exclusive_distribution
+    actor: <partyA.name>
+    input: <exclusiveDistribution>
+    guards: <exclusiveDistribution> is false
+    actions:
+        - record <violatedDate>
+
+on active:
+    event: receive_products
+    actor: <partyB.name>
+    actions:
+        - update <receiveProductDate> to current block timestamp
+
+on active:
+    event: report_defective_products
+    actor: <partyB.name>
+    guards: within <productDefectNoticePeriod> after <receiveProductDate>
+    actions:
+        - update <defectiveReported> as true
+        - update <receiveProductDate> to null
+
+on active:
+    event: process_defective_products
+    actor: <partyA.name>
+    guards: <defectiveReported> is true
+    actions:
+        - update <defectiveReported> as false
+
+on active:
+    next_state: terminated
+    event: dispute_intellectual_property
+    actor: <partyB.name>
+    input: <intellectualPropertyRights>
+    guards: <intellectualPropertyRights> is not <partyA.name>
+    actions:
+        - update <terminationDate> to current block timestamp
+
+on active:
+    event: provide_termination_notice
+    actor: Either Party
+    actions:
+        - update <terminationNoticeDate> to current block timestamp
+
+
+on active:
+    next_state: terminated
+    event: terminate_agreement
+    guards: after <terminationNoticePeriod> of <terminationNoticeDate>
+    actions:
+        - update <terminationDate> to current block timestamp
+
+on expired:
+    final: true
+
+on terminated:
+    final: true
+
+on violated:
+    final: true

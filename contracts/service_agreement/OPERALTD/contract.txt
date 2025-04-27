@@ -1,0 +1,27 @@
+Service Agreement
+Parties:
+
+PC Financial Services Private Limited ("PC Financial")
+Mobimagic Co., Ltd. ("Mobimagic")
+Effective Date and Term:
+
+Effective Date: April 1, 2019.
+Service Period: From April 1, 2019, to March 30, 2020, unless terminated earlier per the Agreement terms.
+Data Protection:
+
+Both Parties agree to comply with applicable data protection and privacy laws.
+Parties shall treat all service-related data as confidential and implement appropriate safeguards.
+Limitation of Liability:
+
+Neither Party shall be liable for any indirect, incidental, or consequential damages, including loss of profit, business, or goodwill.
+Mobimagic is not responsible for claims arising from PC Financial's failure to store or retain its data.
+Governing Law:
+
+This Agreement shall be governed by the laws of India.
+Rights and Duties:
+
+No assignment or transfer of this Agreement is allowed without prior written consent.
+The Reserve Bank of India (RBI) has the right to access and inspect records relating to services provided.
+Termination:
+
+The Agreement may be terminated per applicable clauses before the end of the Service Period.

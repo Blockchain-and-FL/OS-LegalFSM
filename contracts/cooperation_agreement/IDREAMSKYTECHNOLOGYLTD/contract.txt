@@ -1,0 +1,35 @@
+Cooperation Agreement
+
+This Cooperation Agreement (the "Agreement") is made and entered into by and between:
+
+Party A: Dazzle Interactive Network Technologies Co., Ltd.
+Party B: Shenzhen iDreamSky Technology Co., Ltd.
+1. Effective Date and Term
+
+This Agreement shall come into force as of January 1, 2013, and remain valid for one year. Upon expiry, this Agreement may be automatically renewed for an additional one-year term, provided neither Party objects. The renewal may occur only once.
+2. Termination of Prior Cooperation
+
+As of the effective date, the original cooperation between the Parties regarding mobile game business shall terminate automatically.
+3. Automatic Renewal
+
+Upon expiry, if no objections are raised by either Party, this Agreement may be renewed for one additional year. The renewal may occur only once.
+4. Non-Compete Clause
+
+Party B shall not advertise or make any statement favorable to any competitor with a similar or identical business scope to Party A within the services it provides.
+5. Changes in Party B's Business
+
+In the event of a division, merger, dissolution, liquidation, bankruptcy, or any other events causing changes to Party B's company nature, qualification, or capacity, Party B shall notify Party A promptly and comply with the exit grace period provisions under this Agreement.
+6. Transfer Clause
+
+Party B shall not transfer any cooperation business to a third party without Party A’s prior consent. Any violation of this clause will be deemed a breach by Party B, for which Party B shall bear relevant liabilities. Party A may terminate the Agreement, suspend fee settlement, and require Party B to compensate for any direct or indirect loss caused.
+7. Fee Settlement and Revenue Sharing
+
+Party A will deduct a 15% fee (or the actual fee if it exceeds 15%) from the fees collected, as specified in the agreement with the fee collection agent.
+Revenue from the game package will be allocated as follows:
+After deducting bad debt provisions and fee collection agent shares, Party B will receive 70% of the remaining revenue.
+The remaining 50% of the income will be shared between Party A and all content providers, based on the usage proportion of their respective businesses.
+8. Breach of Contract and Penalties
+
+If Party A discovers that Party B has violated any laws, regulations, industry rules, or contractual agreements, Party B shall pay an additional performance bond of RMB 5,000 per violation or RMB 10,000 per business, payable within 10 working days after the results of the copyright spot checks.
+For the third violation, Party A will withhold the full amount of the performance bond and terminate the full cooperation for one year.
+If Party B violates the Integrity Agreement by bribing Party A's personnel, Party A may impose a penalty of RMB 10,000 to 100,000, suspend cooperation for 1-3 years, or terminate the cooperation based on the seriousness of the violation.

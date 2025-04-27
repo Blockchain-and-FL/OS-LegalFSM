@@ -1,0 +1,45 @@
+根据提供的合约内容，以下是对合约条款的中文翻译和合约逻辑的整理：
+
+### 1. 合同基本信息：
+- **合同名称**：联合品牌推广协议（Co-Branding Agreement）
+- **签署方**：VerticalNet, Inc.（“VerticalNet”）和LeadersOnline, Inc.（“LeadersOnline”），双方在合约中均称为“Party”，共同称为“Parties”。
+- **生效日期**：2000年3月15日
+- **合同期限**：从生效日起至2001年6月15日，并可根据第7.4条的定义续签。
+- **续签**：LeadersOnline可以在VerticalNet批准的情况下，选择将合同期限延长12个月，具体条款由双方商定。
+
+### 2. 法律管辖：
+- 本协议受宾夕法尼亚州法律管辖，且不受其法律冲突条款的影响。
+
+### 3. 排他性条款：
+- **禁止协议**：在合同期内，VerticalNet不得与Futurestep, Inc.签订合同，向其提供在所有VerticalNet在线社区中的促销机会，也不得与其共同市场推广各自的站点或服务。
+
+### 4. 权利和义务转让：
+- 除非事先获得另一方的书面同意，否则任何一方不得转让或委托其在本协议下的权利和义务。VerticalNet可以不经LeadersOnline同意，将协议转让给其关联公司、并购方或资产购买方。
+
+### 5. 费用和收入分成：
+- **招聘费用**：LeadersOnline每次成功引荐候选人并使其接受聘用时，需向VerticalNet支付一次性费用。
+- **收入分成**：LeadersOnline需按一定比例（***%）支付VerticalNet其与VerticalNet的收入分成，每月15日支付上月收入。
+- **广告购买承诺**：LeadersOnline承诺每个季度购买至少***美元的广告，包括横幅广告和新闻通讯广告，直到累计购买总额达到***美元，且每个季度广告购买的比例不得超过***%。
+
+### 6. 保证收入：
+- 在协议的初始期限内，VerticalNet保证LeadersOnline将至少获得***美元的收入（“保证收入”），这一金额受第6.5条的保障。
+
+### 7. 数据所有权：
+- 协议终止后，VerticalNet与LeadersOnline共同拥有所有的用户数据。
+
+### 8. 知识产权：
+- **VerticalNet的商标许可**：VerticalNet授予LeadersOnline非独占、不可转让、免版税的许可，在协议期限内使用其商标设计和展示VerticalNet品牌链接。
+- **LeadersOnline的商标许可**：LeadersOnline授予VerticalNet非独占、不可转让、免版税的许可，在协议期限内使用其商标、描述文字和URL，展示LeadersOnline雇主亮点。
+
+### 9. 审计条款：
+- VerticalNet有权在支付金额后的12个月内，对LeadersOnline的财务记录进行审计，以验证支付金额的准确性，且审计过程不会对LeadersOnline的正常业务运营造成不合理干扰。
+
+### 10. 责任限制：
+- 除了因违约或赔偿责任外，任何一方对因本协议产生的特殊、间接、后果性、示范性或附带损害不承担责任，即便其已被告知可能发生此类损害。
+- 除了根据第11.4条和11.5条的赔偿责任外，任何一方不得在因本协议引起或与本协议相关的索赔或诉讼中提起诉讼，且诉讼时效为两年。
+
+### 11. 知识产权的有效性：
+- **LeadersOnline对VerticalNet知识产权的争议**：LeadersOnline不得质疑VerticalNet的知识产权有效性，但如果有侵权诉讼，LeadersOnline可在诉讼中质疑其有效性。
+- **VerticalNet对LeadersOnline知识产权的争议**：VerticalNet不得质疑LeadersOnline的知识产权有效性，但如果有侵权诉讼，VerticalNet可在诉讼中质疑其有效性。
+
+---

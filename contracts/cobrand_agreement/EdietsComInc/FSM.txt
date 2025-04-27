@@ -1,0 +1,144 @@
+contract initialization:
+    <partyA.name>: "Women.com"
+    <partyB.name>: "eDiets"
+    <partyA.signed>: false
+    <partyB.signed>: false
+    <executionDate>: "2000-05-22"
+    <effectivePeriod>: 2 * 365 days
+    <isRenewed>: false
+    <renewPeriod>: 12 * 30 days
+    <terminationNoticePeriod>: 60 days
+    <terminationNoticeDate>: null
+    <terminationDate>: null
+    <nextPriceIncreaseDate>: null
+    <adCompensateNoticeDate>: null
+    <adCompensateFinishDate>: null
+    <adImpressionStatus>: true
+    <violationDetails>: ""
+    <violationDate>: null
+    <isTerminated>: false
+    <adCompensatePeriod>: null
+    <prices>: [10000]
+    <priceIncreaseLimit>: 20%
+    <IPRights>: <partyA.name>
+    <transferStatus>: false
+    <infringementStatus>: false
+
+
+on draft:
+    initial: true
+    next_state: active
+    actor: Either Party
+    event: sign_agreement
+    actions:
+        - update <partyA.signed> to true if current actor is <partyA.name>
+        - update <partyB.signed> to true if current actor is <partyB.name>
+        - if both <partyA.signed> and <partyB.signed>:
+            - update <executionDate> to current block timestamp
+            - update <endDate> as <executionDate> + <effectivePeriod>
+            - update <nextPriceIncreaseDate> as <executionDate> + 60 days
+
+
+
+on active:
+    event: contract_renewal_check
+    guards: after <endDate> and <isTerminated> is false
+    actions:
+        - update <isRenewed> as true
+        - update <endDate> as <endDate> + <renewPeriod>
+
+on active:
+    event: notify_termination
+    actor: Either Party
+    guards: before <terminationNoticePeriod> of <endDate>
+    actions: update <terminationNoticeDate> to current block timestamp
+
+on active:
+    next_state: terminated
+    event: terminate_agreement
+    guards: before <endDate> and <terminationNoticeDate> is not null
+    actions:
+        - update <terminationDate> to current block timestamp
+        - update <isTerminated> as true
+
+
+on active:
+    next_state: violated
+    event: breach_advertisement
+    actor: Either Party
+    input: <competitorAdvertisement>
+    guards: <competitorAdvertisement> is true
+    actions:
+        - record <violationDate>
+        - update <violationDetails> to "Advertising on competing platform"
+
+
+on active:
+    event: transfer_contract
+    actor: Either Party
+    input: <controlChange>, <isCompetitor>, <transferParty>
+    guards: <controlChange> is true and <isCompetitor> is false
+    actions:
+        - update <transferStatus> as true
+        - update actor as <transferParty>
+
+
+on active:
+    event: adjust_payment
+    actor: <partyA.name>
+    input: <price>
+    guards:
+        - after <nextPriceIncreaseDate>
+        - the increase rate of <price> towards (last year price of <prices>) is no greater than <priceIncreaseLimit>
+    actions:
+        - add <price> to <prices>
+        - update <nextPriceIncreaseDate> as <nextPriceIncreaseDate> + 365 days
+
+on active:
+    event: guarantee_impressions
+    actor: <partyA.name>
+    input: <adImpressions>
+    guards: <adImpressions> < 13000000
+    actions: update <adImpressionStatus> as false
+
+on active:
+    event: compensate_period
+    actor: <partyB.name>
+    input: <adCompensatePeriod>
+    guards: <adImpressionStatus> is false
+    actions: record <adCompensateNoticeDate>, update <adCompensatePeriod>
+
+on active:
+    event: compensate_impressions
+    actor: <partyA.name>
+    guards: within <adCompensatePeriod> of <adCompensateNoticeDate>
+    actions:
+        - update <adImpressionStatus> as true
+        - record <adCompensateFinishDate>
+
+on active:
+    next_state: violated
+    event: use_intellectual_property
+    actor: Either Party
+    input: <IPUsageCheck>
+    guards: <IPUsageCheck> is false
+    actions:
+        - record <violationDate>
+        - update <violationDetails> to "IP usage is out of contract scope."
+
+
+on active:
+    next_state: violated
+    event: brand_infringement
+    actor: Either Party
+    input: <brandInfringement>
+    guards: (after <endDate> or after <terminationDate>) and <brandInfringement> is true
+    actions:
+        - update <infringementStatus> to true
+
+
+on terminated:
+    final: true
+
+on violated:
+    final: true

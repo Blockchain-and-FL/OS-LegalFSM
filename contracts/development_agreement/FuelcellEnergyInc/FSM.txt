@@ -1,0 +1,96 @@
+contract initialization:
+    <partyA.name>: "EonMobil"
+    <partyB.name>: "FuelCell Energy(FCE)"
+    <partyA.signed>: false
+    <partyB.signed>: false
+    <executionDate>: "2019-10-31"
+    <effectivePeriod>: 2 * 365 days
+    <terminationNoticePeriod>: 60 days
+    <terminationNoticeDate>: null
+    <terminationDate>: null
+    <generation1Usage>: "Carbon Capture"
+    <generation2Usage>: ["Power Applications", "Hydrogen Applications"]
+    <generation1UsageCheck>: false
+    <generation2UsageCheck>: false
+    <writtenApproval>: false
+    <patentOwnership>: <partyA.name>
+    <changeInControlPeriod>: 15 days
+    <changeControl>: false
+
+state transitions:
+
+on draft:
+    initial: true
+    next_state: active
+    actor: Either Party
+    event: sign_agreement
+    actions:
+        - update <partyA.signed> to true if current actor is partyA
+        - update <partyB.signed> to true if current actor is partyB
+        - if both <partyA.signed> and <partyB.signed>:
+            - update <executionDate> to current block timestamp
+
+on active:
+    next_state: expired
+    event: check_agreement_expiration
+    guards: after <executionDate> + <effectivePeriod>
+    actions:
+        - update <patentOwnership> to <partyA>
+        - update <terminationDate> to current block timestamp
+
+on active:
+    event: acquire_written_approval
+    actor: <partyA.name>
+    input: <writtenApproval>
+
+on active:
+    event: check_usage_rights
+    next_state: violated
+    actor: <partyB.name>
+    input: <generation1UsageCheck>, <generation2UsageCheck>
+    guards:  (<generation1UsageCheck>  is false or <generation2UsageCheck> is false) or (<writtenApproval> is false)
+    actions: update <terminationDate> to current block timestamp
+
+on active:
+    event: happen_change_of_control
+    actor: <partyB.name>
+    actions: update <changeControl> as true, record <changeControlDate>
+
+on active:
+    event: notify_change_of_control
+    actor: <partyB.name>
+    guards: within one day after <changeControlDate>
+    actions: record <notifyChangeControlDate>
+
+on active:
+    event: notify_termination_on_change_control
+    actor: <partyA.name>
+    guards: <changeControl> is true
+    actions: record <notifyTerminationOfChangeDate>
+
+on active:
+    next_state: terminated
+    event: terminate_on_change_of_control
+    actor: <partyB.name>
+    guards: after 15 days from <notifyTerminationOfChangeDate>
+    actions: update <terminationDate> to current block timestamp
+
+
+on active:
+    event: terminate_notification
+    actor: Either Party
+    actions: update <terminationNoticeDate> to current block timestamp
+
+on active:
+    next_state: terminated
+    event: terminate_agreement
+    guards: after <terminationNoticePeriod> of <terminationNoticeDate>
+    actions:
+        - update <patentOwnership> to <partyA>
+        - update <terminationDate> to current block timestamp
+
+on terminated:
+    final: true
+
+on violated:
+    final: true

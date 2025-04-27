@@ -1,0 +1,77 @@
+DEVELOPMENT AGREEMENT
+
+This Development Agreement ("Agreement") is made and entered into as of September 30, 2019 (the "Effective Date"), by and between Howmedica Osteonics Corp., also known as Stryker Orthopaedics ("Stryker"), and Conformis, Inc. ("Conformis") (collectively, the "Parties" and individually, a "Party").
+
+RECITALS
+WHEREAS, Stryker and Conformis desire to collaborate on the development of certain products as described herein;
+WHEREAS, the Parties wish to set forth the terms and conditions governing their development activities.
+
+NOW, THEREFORE, in consideration of the mutual promises and covenants set forth herein, the Parties agree as follows:
+
+1. DEFINITIONS
+1.1 Deliverables: The deliverables associated with each milestone as described in Section 3.
+1.2 Effective Date: September 30, 2019.
+1.3 Joint IP: Intellectual property jointly owned by the Parties as further defined in Section 4.
+1.4 Milestones: Development milestones as described in Section 3.4.
+
+2. TERM AND TERMINATION
+2.1 Term: This Agreement shall commence on the Effective Date and continue until the completion of Milestones #1, #2, and #3, unless earlier terminated in accordance with Section 8.2 or as mutually agreed by the Parties.
+
+2.2 Termination for Breach: Either Party may terminate this Agreement upon material breach by the other Party if such breach is not cured within 30 days of written notice.
+
+2.3 Effects of Termination: Upon termination, all rights and licenses granted hereunder shall cease, except as otherwise explicitly provided in this Agreement.
+
+3. DEVELOPMENT ACTIVITIES
+3.1 Responsibilities: Each Party shall perform its obligations as set forth in the R&D Work Plan.
+
+3.2 Milestones and Deliverables: The Parties agree to the following milestones:
+
+Milestone #1: [Detailed description]
+Milestone #2: [Detailed description]
+Milestone #3: [Detailed description]
+3.3 Acceptance Criteria: Deliverables for each milestone will be reviewed and accepted pursuant to Section 3.4.
+
+4. INTELLECTUAL PROPERTY
+4.1 Ownership of Joint IP: Joint IP shall be jointly owned by the Parties. Each Party agrees to assign and hereby assigns to the other Party an undivided one-half interest in all Joint IP.
+
+4.2 Assignment of Background IP: Conformis agrees to assign to Stryker all rights to Improved Stryker Background IP.
+
+4.3 Licensing: Stryker grants Conformis a non-exclusive license to its Background IP solely for fulfilling obligations under this Agreement.
+
+5. CONFIDENTIALITY
+5.1 Obligations: Each Party agrees to maintain the confidentiality of the other Party's Confidential Information and use it solely for the purposes of this Agreement.
+
+5.2 Exclusions: Confidential Information does not include information that is publicly available, independently developed, or obtained from a third party without breach of obligations.
+
+6. REPRESENTATIONS AND WARRANTIES
+6.1 Each Party represents and warrants that:
+
+It has the right to enter into this Agreement.
+The performance of its obligations will not conflict with any other agreements.
+6.2 Disclaimer: EXCEPT AS EXPRESSLY PROVIDED HEREIN, NEITHER PARTY MAKES ANY WARRANTIES, EXPRESS OR IMPLIED, INCLUDING WARRANTIES OF MERCHANTABILITY OR FITNESS FOR A PARTICULAR PURPOSE.
+
+7. LIMITATION OF LIABILITY
+7.1 Liability Cap: Conformis' liability under this Agreement shall not exceed the greater of $[**] or the amount covered by its insurance policies.
+
+7.2 No Consequential Damages: IN NO EVENT SHALL EITHER PARTY BE LIABLE FOR CONSEQUENTIAL DAMAGES, EVEN IF ADVISED OF THEIR POSSIBILITY.
+
+8. MISCELLANEOUS
+8.1 Governing Law: This Agreement shall be governed by and construed in accordance with the laws of the State of New York, without regard to its conflict of laws provisions.
+
+8.2 Assignment: Neither Party may assign its rights nor obligations under this Agreement without prior written consent, except as explicitly provided herein.
+
+8.3 Entire Agreement: This Agreement constitutes the entire agreement between the Parties with respect to its subject matter and supersedes all prior agreements and understandings.
+
+8.4 Amendments: This Agreement may only be amended in writing, signed by both Parties.
+
+IN WITNESS WHEREOF, the Parties have executed this Agreement as of the Effective Date.
+
+Howmedica Osteonics Corp.
+By: __________________________
+Name: ________________________
+Title: ________________________
+
+Conformis, Inc.
+By: __________________________
+Name: ________________________
+Title: ________________________

@@ -1,0 +1,138 @@
+contract initialization:
+    <partyA.name>: "VendingData Corporation"
+    <partyB.name>: "Technical Casino Supplies Ltd."
+    <partyA.signed>: false
+    <partyB.signed>: false
+    <executionDate>: "2005-01-21"
+    <effectivePeriod>: 5 * 365 days
+    <isRenewed>: false
+    <renewPeriod>: 3 * 365 days
+    <terminationNoticePeriod>: 90 days
+    <terminationNoticeDate>: null
+    <terminationDate>: null
+    <violationDetails>: ""
+    <violationDate>: null
+    <isTerminated>: false
+    <exclusiveDistributionArea>: "<specific_area>"
+    <exclusiveDistributionRights>: false
+    <supplierObligationsMet>: false
+    <distributorObligationsMet>: false
+    <supplierChipMachineRestriction>: true
+    <distributorPromotionEffort>: false
+    <distributorThirdPartyProcurement>: false
+    <employeeNonSolicitation>: true
+    <IPUsageRights>: false
+    <productReturnPeriod>: 120 days
+    <customerWarrantyPeriod>: 6 * 30 days
+    <reportDate>: null
+
+on draft:
+    initial: true
+    next_state: active
+    actor: Either Party
+    event: sign_agreement
+    actions:
+        - update <partyA.signed> to true if current actor is <partyA.name>
+        - update <partyB.signed> to true if current actor is <partyB.name>
+        - if both <partyA.signed> and <partyB.signed>:
+            - update <endDate> as <executionDate> + <effectivePeriod>
+            - update <exclusiveDistributionArea> to "<specific_area>"
+
+on active:
+    event: contract_renewal_check
+    guards: after <endDate> and <isTerminated> is false and <isRenewed> is false
+    actions:
+        - update <isRenewed> as true
+        - update <endDate> as <endDate> + <renewPeriod>
+
+on active:
+    event: notify_termination
+    actor: Either Party
+    guards: before <terminationNoticePeriod> of <endDate>
+    actions:
+        - record <terminationNoticeDate>
+
+on active:
+    next_state: terminated
+    event: terminate_agreement
+    guards: before <endDate> and <terminationNoticeDate> is not null
+    actions:
+        - record <terminationDate>
+        - update <isTerminated> as true
+        - update <exclusiveDistributionRights> as false
+
+
+on active:
+    event: grant_exclusive_distribution_rights
+    actor: <partyB.name>
+    actions:
+        - update <exclusiveDistributionRights> as true
+        - allow <partyB.name> to sell, rent, lease, service, and maintain products in <exclusiveDistributionArea>
+        - prohibit <partyA.name> from selling products in <exclusiveDistributionArea> without <partyB.name> consent
+
+
+on active:
+    event:  fulfill_distributor_obligations
+    actor: <partyB.name>
+    input: <distributorPurchasesMade>
+    guards: <distributorPurchasesMade> is true
+    actions:
+        - update <distributorObligationsMet> as true
+        - update <distributorPromotionEffort>as true
+
+on active:
+    next_state: violated
+    event: prevent_third_party_procurement
+    actor: <partyB.name>
+    input: <thirdPartyProcurement>
+    guards: <thirdPartyProcurement> is true
+    actions:
+        - prohibit <partyB.name> from purchasing products from third parties, except in specific circumstances
+
+on active:
+    next_state: violated
+    event: enforce_non_solicitation
+    actor: Either Party
+    input: <employeeSolicitation>
+    guards: <employeeSolicitation> is true and before (<endDate> + 3 * 365 days)
+    actions:
+        - record <violationDate>
+        - update <violationDetails> to "hiring employees breach"
+
+on active:
+    event: grant_ip_usage_rights
+    actor: <partyB.name>
+    input: <IPUsageRightsGranted>
+    guards: <IPUsageRightsGranted> is true
+    actions:
+        - grant <partyB.name> non-exclusive, non-transferable rights to use <partyA.name>’s trademarks, logos, and promotional materials
+
+on active:
+    next_state: violated
+    event: use_intellectual_property_outside_scope
+    actor: Either Party
+    input: <IPUsageCheck>
+    guards: <IPUsageCheck> is false
+    actions:
+        - record <violationDate>
+        - update <violationDetails> to "IP usage out of contract scope"
+
+on active:
+    event: report_defective_products
+    actor: <partyB.name>
+    actions:
+        - record <reportDate>
+
+on active:
+    event: return_defective_products
+    actor: <partyB.name>
+    input: <defectiveProduct>
+    guards: <defectiveProduct> is true and within <productReturnPeriod> of <reportDate>
+    actions:
+        - return defective products to partyA
+
+on terminated:
+    final: true
+
+on violated:
+    final: true

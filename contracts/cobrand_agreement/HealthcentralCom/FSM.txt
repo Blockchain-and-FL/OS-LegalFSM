@@ -1,0 +1,118 @@
+contract initialization:
+    <partyA.name>: "HCI"
+    <partyB.name>: "MLX"
+    <partyA.signed>: false
+    <partyB.signed>: false
+    <executionDate>: "1999-09-01"
+    <effectivePeriod>: 2 * 365 days
+    <governingLaw>: "Ontario, Canada"
+    <exclusiveRights>: true
+    <userDataUseLimit>: 6 * 30 days
+    <dataUseViolated>: false
+    contract initialization:
+    <trafficMilestones>: [90 days, 180 days, 365 days]
+    <trafficThresholds>: [10000, 20000, 50000]
+    <trafficAchievementStatus>: [true, true, true]
+    <siteLaunchDate>: null
+    <revenueSharingThreshold>: 100000
+    <revenueSharingRate>: 50%
+    <terminationNoticePeriod>: 30 days
+    <terminationNoticeDate>: null
+    <terminationDate>: null
+    <violationDetails>: ""
+    <violationDate>: null
+    <isTerminated>: false
+    <dataProtectionPeriod>: 6 * 30 days
+    <transferStatus>: false
+    <auditable>: true
+
+on draft:
+    initial: true
+    next_state: active
+    actor: Either Party
+    event: sign_agreement
+    actions:
+        - update <partyA.signed> to true if current actor is <partyA.name>
+        - update <partyB.signed> to true if current actor is <partyB.name>
+        - if both <partyA.signed> and <partyB.signed>:
+            - update <endDate> as <executionDate> + <effectivePeriod>
+
+on active:
+    event: launch_site
+    actor: Either Party
+    input: <siteLaunchDate>
+    actions:
+        - update <siteLaunchDate> as input value
+
+on active:
+    next_state: violated
+    event: check_traffic
+    input: <milestoneIndex>, <actualTraffic>
+    guards:
+        - after <siteLaunchDate> + <trafficMilestones[milestoneIndex]>
+        - <milestoneIndex> is valid
+    actions:
+        - if <actualTraffic> < <trafficThresholds[milestoneIndex]>:
+            - update <trafficAchievementStatus>[<milestoneIndex>] as false
+            - record <violationDate>
+            - update <violationDetails> to "Traffic milestone not achieved."
+
+on active:
+    event: share_revenue
+    actor: Either Party
+    input: <revenue>
+    guards: <revenue> > <revenueSharingThreshold>
+    actions:
+        - calculate extra revenue as <revenue> - <revenueSharingThreshold>
+        - calculate shared revenue as <extraRevenue> * <revenueSharingRate>
+        - transfer shared revenue (50%) to <partyA.name> and <partyB.name>
+
+on active:
+    next_state: violated
+    event: data_usage_check
+    actor: <partyB.name>
+    input: <dataUseViolated>
+    guards: within <dataProtectionPeriod> of <terminationDate>
+    actions:
+        - if <dataUseViolated>:
+            - record <violationDate>
+            - update <violationDetails> to "Unauthorized data usage."
+
+on active:
+    next_state: violated
+    event: check_exclusivity
+    actor: <partyA.name>
+    guards: <exclusiveRights> is false
+    actions:
+        - record <violationDate>
+        - update <violationDetails> to "Violation of exclusivity rights."
+
+on active:
+    next_state: terminated
+    event: notify_termination
+    actor: Either Party
+    guards: before <terminationNoticePeriod> of <endDate>
+    actions:
+        - update <terminationNoticeDate> to current block timestamp
+
+on active:
+    next_state: terminated
+    event: terminate_agreement
+    guards: before <endDate> and <terminationNoticeDate> is not null
+    actions:
+        - update <terminationDate> to current block timestamp
+        - update <isTerminated> as true
+
+on active:
+    event: perform_audit
+    actor: Either Party
+    guards: <auditable> is true
+    actions:
+        - allow access to necessary records
+        - ensure compliance with terms
+
+on violated:
+    final: true
+
+on terminated:
+    final: true

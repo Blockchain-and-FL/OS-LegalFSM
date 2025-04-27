@@ -1,0 +1,174 @@
+contract initialization:
+    <partyA.name>: "Commerce One"
+    <partyB.name>: "Corio"
+    <partyA.signed>: false
+    <partyB.signed>: false
+    <auditParty>: null
+    <signDate>: null
+    <executionDate>: "1999-10-29"
+    <effectivePeriod>: 5 * 365 days
+    <isRenewed>: false
+    <renewPeriod>: 1 * 365 days
+    <terminationNoticePeriod>: 30 days
+    <terminationNoticeDate>: null
+    <terminationDate>: null
+    <isTerminated>: false
+    <sourceCodeHosted>: false
+    <licenseStatus>: false
+    <softwareModificationStatus>: false
+    <annualFee>: 100000
+    <IPRights>: <partyA.name>
+    <developmentOwnership>: <partyB.name>
+    <developmentSupport>: [false, true]    # ["continuousByA", "independentByB"]
+    <auditThreshold>: 5%
+    <softwareInstalled>: false
+    <violationDetails>: ""
+    <violationDate>: null
+    <remoteAccess>: false
+    <auditResult>: 0
+    <transferStatus>: false
+    <customers>: { <address>: <accessGranted> }
+
+
+
+on draft:
+    initial: true
+    next_state: active
+    actor: Either Party
+    event: sign_agreement
+    actions:
+        - update <partyA.signed> to true if current actor is <partyA.name>
+        - update <partyB.signed> to true if current actor is <partyB.name>
+        - if both <partyA.signed> and <partyB.signed> and (during contract effective period):
+            - record <signDate>
+            - update <licenseStatus> to true
+            - update <softwareModificationStatus> to true
+
+on active:
+    event: install_software
+    actor: partyB
+    input: <licenseStatus>
+    guards: <licenseStatus> is true
+    actions:
+        - update <softwareInstalled> to true
+
+on active:
+    event: grant_access
+    actor: partyB
+    input: <customer>, <remoteAccess>
+    guards: <licenseStatus> is true and <remoteAccess> is true
+    actions:
+        - update <accessGranted> of <customer> to true
+       else:
+        - raise_revert: "Unauthorized access attempt!"
+
+
+on active:
+    event: source_code_hosting
+    actor: <partyA.name>
+    guards: after <executionDate> + 60 days and <sourceCodeHosted> is false
+    actions:
+        - update <sourceCodeHosted> to true
+
+
+on active:
+    event: escrow_trigger
+    actor: partyA
+    input: <partyAStatus>, <breachSeverity>, <secretAgreement>, <codeAccess>
+    guards:
+        - <partyAStatus> == "bankrupt"
+        - <breachSeverity> == "severe"
+    actions:
+        - update <codeAccess> to true
+        - update <secretAgreement> to true
+
+on active:
+    event: use_source_code
+    actor: partyB
+    input: <secretAgreement>, <usageType>
+    guards: <secretAgreement> == true
+    actions:
+        if <usageType> in ["maintenance", "support"]:
+            - emit event
+        else:
+            - raise_revert: "Unauthorized use of source code!"
+
+
+on active:
+    event: pay_annual_fee
+    actor: <partyB.name>
+    input: <annualFee>
+    guards: <annualFee> > 0
+    actions:
+        - transfer <annualFee> to partyA
+        - record payment transaction
+
+
+on active:
+    event: ip_ownership_transfer
+    actor: Either Party
+    input: <developmentSupport>
+    actions:
+        - update <IPRights> to <partyA.name> if <partyA.name> supports development continuously
+        - update <developmentOwnership> to <partyB.name> if <partyB.name> developed independently
+
+on active:
+    event: contract_renewal_check
+    guards: after <endDate> and <isTerminated> is false
+    actions:
+        - update <isRenewed> as true
+        - update <endDate> as <endDate> + <renewPeriod>
+
+on active:
+  event: transfer_contract
+  actor: Either Party
+  input: <controlChange>, <isCompetitor>, <isCompetitorApproval>, <transferParty>
+  guards: <controlChange> is true
+  actions:
+    - if (<isCompetitor> is false) or (<isCompetitor> is true and <isCompetitorApproval> is true):
+        - update <transferStatus> as true
+        - update current actor as <transferParty>
+    - else:
+        - raise_revert: "Cannot transfer to a competitor without written consent."
+
+
+on active:
+  event: audit_check
+  actor: Either Party
+  input: <auditStatus>, <auditParty>, <auditResult>, <auditThreshold>, <auditFee>
+  guards: (after 3 years after contract end) and (<auditParty> is not null)
+  actions:
+    - update <auditParty> address
+    - if <auditStatus> is "completed":
+        - if <auditResult> > <auditThreshold>:
+            - transfer <auditFee> to <auditParty>
+    - else:
+        - raise_revert: "Audit not yet completed."
+
+
+
+on active:
+    event: notify_termination
+    actor: Either Party
+    guards: before <terminationNoticePeriod> of <endDate>
+    actions: record <terminationNoticeDate>
+
+
+on active:
+    next_state: terminated
+    event: terminate_agreement
+    guards: before <endDate> and <terminationNoticeDate> is not null
+    actions:
+        - record <terminationDate>
+        - update <isTerminated> as true
+        - update <remoteAccess> to false
+
+on active:
+    next_state: violated
+    event: use_intellectual_property
+    actor: Either Party
+    input: <IPUsageCheck>
+    guards: <IPUsageCheck> is false
+    actions:
+        - record <violationDate>
+        - update <violationDetails> to "IP usage is out of contract scope."

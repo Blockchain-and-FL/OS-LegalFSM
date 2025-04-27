@@ -1,0 +1,92 @@
+contract initialization:
+    <partyA.name>: "SIGA"
+    <partyB.name>: "MMT"
+    <partyA.signed>: false
+    <partyB.signed>: false
+    <executionDate>: "2019-05-31"
+    <effectivePeriod>: 5 * 365 days
+    <renewalPeriod>: 3 * 365 days
+    <terminationDate>: null
+    <terminationNoticePeriod>: 90 days
+    <terminationNoticeDate>: null
+    <violatedDate>: null
+    <competingProductsRestriction>: true
+    <isRenewed>: false
+    <auditRights>: true
+    <auditProvideDate>: null
+    <patentOwnership>: <partyA.name>
+    <safetyReportRetentionPeriod>: 10 * 365 days
+    <annualSalesThreshold>: 1000000
+    <lowerPercentage>: 5%
+    <higherPercentage>: 10%
+    <promotionFee>: 0
+
+
+on draft:
+    initial: true
+    next_state: active
+    actor: Either Party
+    event: sign_agreement
+    actions:
+        - update <partyA.signed> to true if current actor is partyA
+        - update <partyB.signed> to true if current actor is partyB
+        - if both <partyA.signed> and <partyB.signed>:
+            - update <executionDate> to current block timestamp
+            - update <endDate> to <executionDate> + <effectivePeriod>
+
+
+on active:
+    event: terminate_written_notice
+    actor: Either Party
+    guards:  before 90 days prior to <endDate>
+    actions: record <terminationNoticeDate>
+
+on active:
+    next_state: terminated
+    event: terminate_agreement
+    guards: <terminationNoticeDate> is not null
+    actions: record <terminationDate>
+
+
+on active:
+    event: renew_agreement
+    actor: Either Party
+    guards: <terminationNoticeDate> is null and after <endDate>
+    actions:
+        - update <endDate> to <endDate> + <renewalPeriod>
+        - update <isRenewed>  to true
+
+on active:
+    next_state: violated
+    event: check_competing_products_usage
+    actor: <partyB.name>
+    input: <competingProductsRestriction>
+    guards: if <competingProductsRestriction> is true
+    actions: record <violatedDate>
+
+
+on active:
+    event: calculate_annual_promotion_fee
+    actor: <partyB.name>
+    input: <annualSalesRevenue>
+    guards: <annualSalesRevenue> > <annualSalesThreshold>
+    actions:
+        - if <annualSalesRevenue> > <annualSalesThreshold>:
+            - calculate <promotionFee> as <annualSalesRevenue> * <higherPercentage>
+          else:
+            - calculate <promotionFee> as <annualSalesRevenue> * <lowerPercentage>
+
+
+on active:
+    event: audit_provide
+    actor: <partyB.name>
+    input: <auditCheck>
+    guards: after <safetyReportRetentionPeriod> of <endDate> and <auditCheck> is true
+    actions: record <auditProvideDate>
+
+
+on terminated:
+    final: true
+
+on violated:
+    final: true

@@ -1,0 +1,20 @@
+CO-BRANDING AGREEMENT
+This Co-Branding Agreement (the "Agreement") is entered into as of November 14, 2000 by and between PlanetCAD Inc. ("PlanetCAD") and Dassault Systemes ("Dassault Systemes") (collectively, the "Parties"). The Parties agree as follows:
+
+Term and Termination
+
+This Agreement shall commence as of the Effective Date and shall continue for three years from the Launch Date (the "Initial Term"). The Agreement shall automatically renew for successive one-year terms unless terminated by either Party with at least six months' prior written notice.
+Revenue Sharing
+
+Revenue derived from the Co-Branded Service shall be allocated based on the hosting Party:
+Hosted by PlanetCAD: []% to Dassault Systemes and []% to PlanetCAD.
+Hosted by Dassault Systemes: adjusted accordingly.
+Intellectual Property
+
+All Know-How developed under this Agreement shall be jointly owned by the Parties and may be used in their respective businesses during and after the termination of this Agreement.
+Governing Law
+
+This Agreement shall be governed by and construed in accordance with the laws of the State of New York.
+Liability Limitation
+
+Neither Party shall be liable for indirect, special, incidental, or consequential damages, except for claims arising under intellectual property infringement.

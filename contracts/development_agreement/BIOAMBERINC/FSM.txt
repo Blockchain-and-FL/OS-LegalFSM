@@ -1,0 +1,130 @@
+contract initialization:
+    <partyA.name>: "Bioamber"
+    <partyB.name>: "Cargill"
+    <partyA.signed>: false
+    <partyB.signed>: false
+    <partyA.license>: ""
+    <partyB.license>: ""
+    <partyA.consent>: false
+    <partyB.consent>: false
+    <executionDate>: "2010-04-15"
+    <effectivePeriod>: 4 * 365 days
+    <endDate>: null
+    <isTerminated>: false
+    <terminationDate>: null
+    <isRenewed>: false
+    <renewPeriod>: 12 * 30 days
+    <governingLaw>: "Minnesota, USA"
+    <violationDetails>: ""
+    <violationDate>: null
+    <biocatalyst>: ""
+    <nextAuditDate>: null
+    <milestone3Achieved>: false
+    <auditStatus>: "inactive"
+
+
+on draft:
+    initial: true
+    next_state: active
+    actor: Either Party
+    event: sign_agreement
+    actions:
+        - update <partyA.signed> to true if current actor is <partyA.name>
+        - update <partyB.signed> to true if current actor is <partyB.name>
+        - if both <partyA.signed> and <partyB.signed>:
+            - update <executionDate> to current block timestamp
+            - update <endDate> as <executionDate> + <effectivePeriod>
+            - update <nextAuditDate> as <executionDate> + 365 days
+
+on active:
+    event: contract_renewal_check
+    input: <renew_decision>, <renewPeriod>
+    guards: before <endDate> and <isTerminated> is false
+    actions:
+        - if <renew_decision> is true:
+            - update <isRenewed> to true
+            - update <endDate> as <endDate> + <renewPeriod>
+        - else:
+            - next_state: expired
+            - record <terminationDate>
+            - update <isTerminated> to true
+
+on active:
+    next_state: violated
+    event: evaluate_biocatalysts
+    actor: partyA
+    input: <biocatalyst>
+    guards: <biocatalyst> is not "E. coli"
+    actions:
+        - update <violationDetails> as "Attempted development of non-E. coli biocatalyst"
+        - update <violationDate> to current block timestamp
+        - update <isTerminated> as true
+
+
+on active:
+    event: grant_license_for_B
+    actor: partyA
+    actions:
+        - update <partyB.license> as "exclusive, worldwide, royalty-free"
+
+on active:
+    event: grant_license_for_A
+    actor: partyB
+    actions:
+        - update <partyA.license> as "exclusive, royalty-free"
+
+on active:
+    event: grant_assignment
+    actor: Either Party
+    actions:
+        - update another actor's <party.consent> as true
+
+on active:
+    next_state: violated
+    event: attempt_assignment
+    actor: Either Party
+    guards: current party's <party.consent> is false
+    actions:
+        - update <violationDetails> as "Attempted assignment without consent"
+        - record <violationDate>
+        - update <isTerminated> as true
+
+on active:
+    event: milestone_payment
+    actor: partyB
+    input: <_milestone3Achieved>, <fund3>
+    guards: <_milestone3Achieved> is true
+    actions:
+        - update <milestone3PaymentStatus> as true
+        - update <milestone3Achieved> as <_milestone3Achieved>
+        - transfer <fund3> to partyA
+
+on active:
+    event: grant_research_license
+    actor: partyA
+    guards: <milestone3Achieved> is false or <isTerminated> is true
+    actions:
+        - update <partyBResearchGranted> as true
+
+on active:
+    event: grant_commercial_license
+    actor: partyB
+    actions:
+        - update <partyB.commercialLicense> as true
+
+on active:
+    event: audit_right
+    actor: partyA
+    guards: after  <nextAuditDate>
+    actions:
+        - update <nextAuditDate> as  <nextAuditDate> + 365 days
+        - update <auditStatus> as "completed"
+
+on expired:
+    final: true
+
+on violated:
+    final: true
+
+on terminated:
+    final: true

@@ -1,0 +1,24 @@
+Services Agreement
+
+Parties
+
+Provider: TELCOSTAR PTE, LTD.
+Recipient: Ability Computer & Software Industries Ltd.
+Both referred to as "Parties."
+Effective Date and Termination
+
+Effective Date: October 1, 2019.
+Termination Date: December 31, 2020, unless terminated earlier as per Section 3.2.
+Termination Without Cause
+
+Either Party may terminate this Agreement with at least 90 days' prior written notice without cause, with obligations to pay for rendered services and authorized expenses.
+Intellectual Property
+
+All works made for hire, including codes or documentation, are the exclusive property of the Recipient.
+Provider assigns all rights, titles, and interests to the Recipient.
+Non-Assignment Clause
+
+Provider may not transfer or delegate the Agreement without prior written approval from the Recipient.
+Governing Law
+
+This Agreement shall be governed by the laws of the State of Israel.

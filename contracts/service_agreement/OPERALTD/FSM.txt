@@ -1,0 +1,102 @@
+contract initialization:
+    <partyA.name>: "PC Financial Services Private Limited"
+    <partyB.name>: "Mobimagic Co., Ltd."
+    <partyA.signed>: false
+    <partyB.signed>: false
+    <RBI>: null
+    <serviceStart>: "2019-04-01"
+    <serviceEnd>: "2020-03-30"
+    <effectivePeriod>: 365 days
+    <isTerminated>: false
+    <terminationNoticePeriod>: 30 days
+    <terminationNoticeDate>: null
+    <terminationDate>: null
+    <isRenewed>: false
+    <dataProtectionComplied>: true
+    <violations>: []
+    <totalLiability>: 0
+    <maxLiability>: 10000
+    <rbiAuditStatus>: false
+
+on draft:
+    initial: true
+    next_state: active
+    event: sign_agreement
+    actor: Either Party
+    actions:
+        - update <partyA.signed> to true if current actor is <partyA.name>
+        - update <partyB.signed> to true if current actor is <partyB.name>
+        - if both <partyA.signed> and <partyB.signed>:
+            - record <signDate>
+
+
+on active:
+    event: contract_renewal_check
+    guards: after <serviceEnd> and <isTerminated> is false
+    actions:
+        - update <isRenewed> as true
+        - update <serviceEnd> as <serviceEnd> + <effectivePeriod>
+
+on active:
+    event: notify_termination
+    actor: Either Party
+    guards: before <terminationNoticePeriod> of <serviceEnd>
+    actions: record <terminationNoticeDate>
+
+
+on active:
+    next_state: terminated
+    event: terminate_agreement
+    guards: before <serviceEnd> and <terminationNoticeDate> is not null
+    actions:
+        - record <terminationDate>
+        - update <isTerminated> as true
+
+on active:
+    next_state: violated
+    event: data_protection_check
+    actor: Either Party
+    guards: <dataProtectionComplied> is false
+    actions:
+        - record "Data protection non-compliance" in <violations>
+        - update <totalLiability> to include applicable penalties
+
+on active:
+    event: request_rbi_audit
+    actor: Reserve Bank of India (RBI)
+    actions:
+        - grant access to records for RBI
+        - update <rbiAuditStatus> to true
+
+on active:
+    next_state: violated
+    event: data_loss_detected
+    actor: partyB
+    input:  <dataLoss>
+    guards: <dataLoss> is true
+    actions:
+        - record "Data retention issue" in <violations>
+
+on active:
+    next_state: violated
+    event: liability_claim
+    actor: Either Party
+    input: <totalLiability>
+    guards: <totalLiability> exceeds <maxLiability>
+    actions:
+        - record "accumulated loss more than maximum liability" in <violations>
+
+
+on active:
+    next_state: violated
+    event: ip_infringement_detected
+    actor: Either Party
+    actions:
+        - update <violations> with "IP infringement"
+        - set <isTerminated> to true if post <serviceEnd>
+
+on terminated:
+    final: true
+
+on violated:
+    final: true

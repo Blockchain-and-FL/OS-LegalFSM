@@ -1,0 +1,122 @@
+contract initialization:
+    <partyA.name>: "Hydraspin"
+    <partyB.name>: "BESTEV MANAGEMENT, LLC"
+    <partyA.signed>: false
+    <partyB.signed>: false
+    <agreementStartDate>: "2019-11-12"
+    <territory>: "US"
+    <expectedCustomerLocations>: 25
+    <expectedBarrelsPerYear>: 7500
+    <clientBarrel>: []
+    <netProfits>: []
+    <renewalPeriod>: 5 * 365 days
+    <terminationNoticePeriod>: 120 days
+    <isTerminated>: false
+    <isRenewed>: false
+    <paymentCalculationPeriod>: 18 * 30 days
+    <revenueShareInitial>: 7.5%
+    <revenueShareSubsequent>: 15%
+    <assignmentAllowed>: false
+
+
+state transitions:
+
+on draft:
+    initial: true
+    next_state: active
+    actor: Either Party
+    event: sign_contract_by_party
+    actions:
+        - update <partyA.signed> to true if current actor is partyA
+        - update <partyB.signed> to true if current actor is partyB
+        - if both <partyA.signed> and <partyB.signed>:
+            - update <executionDate> to current block timestamp
+            - update <nextPerformanceCheckDate> as <executionDate> + 12* 30 days
+
+
+on active:
+    event: contract_renewal_check
+    guards: after <executionDate> + <renewalPeriod> and <isTerminated> is false
+    actions: update <isRenewed> as true
+
+
+on active:
+    event: annual_performance_review
+    input: <customerLocations>, <clientBarrels>
+    guards:
+        if <isRenewed> is true: update the <expectedCustomerLocations> as 50
+        - current date > <nextPerformanceCheckDate>
+        - <customerLocations> >= <expectedCustomerLocations>
+        - for each value in <clientBarrels> is greater than <expectedBarrelsPerYear>
+    actions:
+        - update <nextPerformanceCheckDate> as <nextPerformanceCheckDate> + 12 * 30 days
+
+on active:
+    next_state: terminated
+    event: annual_performance_review_failed
+    input: <customerLocations>, <clientBarrels>
+    guards:
+        if <isRenewed> is true: update the <expectedCustomerLocations> as 50
+        - current date > <nextPerformanceCheckDate>
+        - <customerLocations> < <expectedCustomerLocations> or for each value in <clientBarrels>, not each one is greater than <expectedBarrelsPerYear>
+    actions: update <terminationNoticeDate> to current block timestamp
+
+
+
+on active:
+    event: product_installation_profit
+    input: <netProfits>
+    actor: <partyA.name>
+    actions:
+        - calculate revenue share:
+            - <revenueShareInitial> for first 10 installations
+            - <revenueShareSubsequent> for subsequent installations
+        - transfer revenue to <partyB>
+
+
+on active:
+    event: change_of_control_occur
+    actor: <partyA.name>
+    actions:
+        - update <partyA.controlChangeOccurred> as true
+        - record <changeControlDate>
+        - update <isTerminated> as true
+
+on active:
+    next_state: terminated
+    event: once_payment_on_change
+    actor: <partyA.name>
+    input: <last18monthsNetProfit>, <last30daysNetProfit>
+    guards: <partyA.controlChangeOccurred> is true
+    actions:
+        - calculate one-time payment:
+            - max (<last18monthsNetProfit> or <last30daysNetProfit> * 18)
+        - transfer payment to <partyB>
+
+on active:
+    event: acquire_approval_assign
+    actor: <partyA.name>
+    input: <assignmentAllowed>
+
+on active:
+    event: assign_subcontractors
+    actor: <partyB.name>
+    input: <subcontractor>
+    guards: <assignmentAllowed> is true
+    actions:
+        - update <assignDate> to current block timestamp
+        - update <partyA.name> as <subcontractor>
+
+on active:
+    event: terminate_notification
+    actor: Either Party
+    actions: update <terminationNoticeDate> to current block timestamp
+
+on active:
+    next_state: terminated
+    event: terminate_agreement
+    guards: after <terminationNoticePeriod> of <terminationNoticeDate>
+    actions: update <terminationDate> to current block timestamp, update <isTerminated> as true
+
+on terminated:
+    final: true

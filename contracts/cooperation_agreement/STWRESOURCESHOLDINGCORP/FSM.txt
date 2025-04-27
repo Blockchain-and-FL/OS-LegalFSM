@@ -1,0 +1,113 @@
+contract initialization:
+    <partyA.name>: "City of Fort Stockton"
+    <partyB.name>: "STW Resources Holding Corp"
+    <partyA.signed>: false
+    <partyB.signed>: false
+    <executionDate>: null
+    <effectivePeriod>: 30 * 365 days
+    <isRenewed>: false
+    <renewPeriod>: 1 * 365 days
+    <terminationNoticePeriod>: 60 days
+    <terminationNoticeDate>: null
+    <terminationDate>: null
+    <isTerminated>: false
+    <royaltyCOFS>: 17%
+    <royaltyOther>: 7%
+    <CRAProductionOption>: false
+    <CRAProductionOptionDeadline>: null
+    <monthlyRoyaltyPayment>: 500
+    <monthlyRoyaltyPeriodLimit>: 3 * 365 days
+    <postWellStudyCompletionDate>: null
+    <minProductionRate>: 1200 GPM
+    <wellConstructionDeadline>: null
+    <isReimbursed>: false
+    <criticalCriterionMet>: false
+    <waterConveyanceTransferred>: false
+    <insuranceProvided>: false
+
+on draft:
+    initial: true
+    next_state: active
+    actor: Either Party
+    event: sign_agreement
+    actions:
+        - update <partyA.signed> to true if current actor is <partyA.name>
+        - update <partyB.signed> to true if current actor is <partyB.name>
+        - if both <partyA.signed> and <partyB.signed>:
+            - update <executionDate> to current block timestamp
+            - update <endDate> as <executionDate> + <effectivePeriod>
+
+on active:
+    event: contract_renewal_check
+    guards: after <endDate> and <isTerminated> is false
+    actions:
+        - update <isRenewed> as true
+        - update <endDate> as <endDate> + <renewPeriod>
+
+on active:
+    event: notify_termination
+    actor: Either Party
+    guards: within <terminationNoticePeriod> of <endDate>
+    actions:
+        - update <terminationNoticeDate> to current block timestamp
+
+on active:
+    next_state: terminated
+    event: terminate_agreement
+    guards: before <endDate> and <terminationNoticeDate> is not null
+    actions:
+        - record <terminationDate>
+        - update <isTerminated> as true
+
+
+on active:
+    event: exercise_cra_production_option
+    actor: <partyB.name>
+    guards: before <CRAProductionOptionDeadline>
+    actions:
+        - update <CRAProductionOption> as true
+        - update <wellConstructionDeadline> to current block timestamp + 365 days
+
+on active:
+    event: calculate_royalty_local
+    actor: <partyB.name>
+    input: <localSalesRevenue>
+    guards: <CRAProductionOption> is false
+    actions:
+        - calculate <royaltyAmount> as <localSalesRevenue> * <royaltyCOFS> / 1000
+        - transfer <royaltyAmount> to partyA
+
+on active:
+    event: calculate_royalty_other
+    actor: <partyB.name>
+    input: <otherSalesRevenue>
+    guards: <CRAProductionOption> is false
+    actions:
+        - calculate <royaltyAmount> as <otherSalesRevenue> * <royaltyOther> / 1000
+        - transfer <royaltyAmount> to partyA
+
+
+on active:
+    event: validate_production_rate
+    actor: <partyB.name>
+    input: <actualProductionRate>
+    guards: <actualProductionRate> >= <minProductionRate>
+    actions:
+        - update <criticalCriterionMet> as true
+
+on active:
+    event: provide_insurance
+    actor: <partyB.name>
+    guards: after <executionDate>
+    actions:
+        - update <insuranceProvided> as true
+
+on active:
+    next_state: terminated
+    event: unilateral_termination_by_cofs
+    actor: <partyA.name>, <reimbursePartyBCost>
+    actions:
+        - transfer <reimbursePartyBCost> to partyB
+
+on terminated:
+    final: true

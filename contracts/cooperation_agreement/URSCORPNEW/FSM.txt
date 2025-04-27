@@ -1,0 +1,69 @@
+contract initialization:
+    <partyA.name>: "JANA Partners LLC"
+    <partyB.name>: "URS Corporation"
+    <partyA.signed>: false
+    <partyB.signed>: false
+    <executionDate>: null
+    <annualMeeting2025>: "2015-12-31"
+    <cooperationPeriod>: null
+    <materialBreach>: false
+    <materialBreachNoticeDate>: null
+    <materialBreachRemedyDeadline>: null
+    <nonDisparagementActive>: true
+    <terminationDate>: null
+    <isTerminated>: false
+    <governingLaw>: "Delaware"
+
+
+on draft:
+    initial: true
+    next_state: active
+    actor: Either Party
+    event: sign_agreement
+    actions:
+        - update <partyA.signed> to true if current actor is <partyA.name>
+        - update <partyB.signed> to true if current actor is <partyB.name>
+        - if both <partyA.signed> and <partyB.signed>:
+            - update <executionDate> to current block timestamp
+            - set <cooperationPeriod> to <executionDate> + <annualMeeting2025> - 30 days
+
+on active:
+    event: breach_non_disparagement
+    actor: Either Party
+    input: <disparagingStatement>
+    guards: <nonDisparagementActive> is true and <disparagingStatement> is true
+    actions:
+        - update <materialBreach> as true
+        - record <materialBreachNoticeDate>
+
+on active:
+    event: remedy_material_breach
+    actor: Either Party
+    guards: within 3 business days after <materialBreachNoticeDate>
+    actions:
+        - update <materialBreach> as false
+
+on active:
+    next_state: violated
+    event: material_breach_unremedied
+    guards: after <materialBreachRemedyDeadline> and <materialBreach> is true
+    actions:
+        - record <terminationDate>
+        - update <isTerminated> as true
+        - update <nonDisparagementActive> as false
+
+on active:
+    next_state: terminated
+    event: terminate_agreement
+    actor: Either Party
+    guards: before <cooperationPeriod> and <materialBreach> is false
+    actions:
+        - record <terminationDate>
+        - update <isTerminated> as true
+        - update <nonDisparagementActive> as false
+
+on violated:
+    final: true
+
+on terminated:
+    final: true

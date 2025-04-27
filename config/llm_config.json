@@ -1,0 +1,27 @@
+{
+  "gpt-4": {
+    "api_base": "https://api.xxxx",
+    "api_key": "sk-xxxxxxxxxxxxxxxxxxx",
+    "temperature": 0,
+    "top_p": 1
+  },
+  "gpt-4o": {
+    "api_base": "https://api.xxxx",
+    "api_key": "sk-xxxxxxxxxxxxxxxxxxx",
+    "temperature": 0,
+    "top_p": 1
+  },
+  "gemini-1.5-pro": {
+    "api_base": "https://api.xxxx",
+    "api_key": "sk-xxxxxxxxxxxxxxxxxxx",
+    "temperature": 0,
+    "top_p": 1
+  },
+  "llama3": {
+    "api_url": "https://integrate.api.nvidia.com/v1",
+    "api_key": "nvapi-qanxxxxxxxxxxxxxxxxxxx",
+    "temperature": 0,
+    "top_p": 1,
+    "model_name": "meta/llama3-70b-instruct"
+  }
+}

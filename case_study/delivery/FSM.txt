@@ -1,0 +1,103 @@
+contract initialization:
+    <partyA.name>: "Green Logistics Inc."
+    <partyB.name>: "FastTrack Shipping Co."
+    <partyA.signed>: false,
+    <partyB.signed>: false,
+    <effectiveDate>: "2024-10-27"
+    <endDate>: "2024-11-21"
+    <executionDate>: null
+    <amount>: $8500,
+    <penaltyAmount>: 10% * <amount>,
+    <expectedLoadingDate>: "2024-11-01"
+    <paid>: false
+
+state transitions:
+on draft:
+    initial: true
+    next_state: active
+    actor: Either Party
+    event: sign_agreement
+    actions:
+        - update <actor.signed> is true
+        - if between <effectiveDate> and <endDate>, both <actor.signed> is true:
+            - update <executionDate> to current block timestamp
+
+
+on active:
+    next_state: goodsLoaded
+    actor: Party A
+    event: load_goods
+    guards: before <expectedLoadingDate>
+    actions: record <loadingDate>
+
+on goodsLoaded:
+    next_state: inTransit
+    actor: Party B
+    event: deliver_goods
+    actions: record <departureDate>
+
+on inTransit:
+    next_state: arrived
+    event: confirm_arrival
+    actor: Party B
+    guards: within 5 days after <loadingDate>
+    actions: record <arrivalDate>
+
+on inTransit:
+    next_state: violated
+    event: breach_arrival_time
+    actor: Party B
+    guards: after 5 days of <loadingDate>
+    actions: record <violateDate>
+
+on arrived:
+    next_state: terminated
+    actor: Party A
+    event: check_fail
+    input: <goodsCheck>
+    guards: if <goodsCheck> is false
+    actions: record <terminateDate>
+
+on arrived:
+    next_state: payment_pending
+    actor: Party A
+    event: check_success
+    input: <goodsCheck>
+    guards: <goodsCheck> is true
+    actions: record <goodsCheckDate>
+
+
+on payment_pending:
+    next_state: completed
+    actor: Party A
+    event: make_payment
+    guards: within 15 days after <arrivalDate>
+    actions: update <paid> is true, record <paymentDate>, transfer <amount> to Party B
+
+on payment_pending:
+    next_state: penalized
+    actor: Party A
+    event: late_payment
+    guards: <paid> is false and within 29 days after <arrivalDate>
+    actions: update <paid> is true, record <paymentDate>, transfer <amount> + <penaltyAmount> to Party B
+
+on payment_pending:
+    next_state: terminated
+    actor: Party A
+    event: breach_late_payment
+    guards: <paid> is false and after 29 days of <arrivalDate>
+    actions: record <terminateDate>
+
+
+on penalized:
+    final: true
+
+on completed:
+    final: true
+
+on violated:
+    final: true
+
+on terminated:
+    final: true
+

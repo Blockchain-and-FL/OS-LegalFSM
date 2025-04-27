@@ -1,0 +1,128 @@
+contract initialization:
+    <partyA.name>: "Depomed, Inc."
+    <partyB.name>: "King Pharmaceuticals, Inc."
+    <partyA.signed>: false
+    <partyB.signed>: false
+    <auditor>: null
+    <executionDate>: "2006-06-27"
+    <effectivePeriod>: 5 * 365 days
+    <isRenewed>: false
+    <endDate>: null
+    <renewPeriod>: 12 * 30 days
+    <renewNoticePeriod>: 120 days
+    <terminationNoticeDate>: null
+    <terminationDate>: null
+    <exclusiveOptionDeadline>: null
+    <licenseGranted>: false
+    <evaluationPeriod>: 30 days
+    <PDEQuarterlyStatus>: []
+    <lastPdeDate>: null
+    <violationDetails>: ""
+    <violationDate>: null
+    <isTerminated>: false
+    <territory>: "Defined Territory"
+    <auditErrors>: false
+    <transferRights>: false
+    <failSupply>: false
+    <salesRoyalty>: 0
+    <salePercentages>: [50%,50%]
+
+on draft:
+    initial: true
+    next_state: active
+    actor: Either Party
+    event: sign_agreement
+    actions:
+        - update <partyA.signed> to true if current actor is <partyA.name>
+        - update <partyB.signed> to true if current actor is <partyB.name>
+        - if both <partyA.signed> and <partyB.signed>:
+            - update <executionDate> to current block timestamp
+            - update <exclusiveOptionDeadline> to <executionDate> + 180 days
+            - update <endDate> to <executionDate> + <effectivePeriod>
+            - update <lastPdeDate> to <executionDate> + 90 days
+
+on active:
+    event: contract_renewal_check
+    input: <isRenewNotice>
+    guards: within <renewNoticePeriod> after <endDate>
+    actions:
+        - if <isRenewNotice> is true:
+            - update <isRenewed> to true
+            - update <endDate> to <endDate> + <renewPeriod>
+        - else:
+            - transit to expired state
+
+on active:
+    event: pde_record
+    actor: <partyA.name>
+    input: <PDEQuarterlyStatus>
+    guards: after <lastPdeDate>
+    actions:
+        - add <_PDERequirementPerSeason> to <PDEQuarterlyStatus>
+        - update <lastPdeDate> as <lastPdeDate> + 90 days
+
+
+on active:
+    next_state: violated
+    event: pde_violation_check
+    actor: <partyA.name>
+    guards:
+        - <PDEQuarterlyStatus> indicates failure for 3 or more times in the last 6 quarters
+    actions:
+        - update <violationDate> to current block timestamp
+        - update <violationDetails> to "PDE requirements failed in 3 of the last 6 quarters"
+
+
+on active:
+    event: audit_records
+    actor: Either Party
+    input: <auditFee>
+    guards: <auditErrors> is true
+    actions:
+        - update <violationDetails> to "Audit discrepancies over 5%"
+        - update <violationDate> to current block timestamp
+        - transfer <auditFee> to <auditor>
+
+on active:
+    event: grant_license
+    actor: <partyB.name>
+    guards: before <exclusiveOptionDeadline>
+    actions:
+        - update <licenseGranted> to true
+
+on active:
+    event: transfer_production
+    actor: <partyB.name>
+    input: <failSupply>
+    guards: <failSupply> is true
+    actions:
+        - update <transferRights> to true
+        - record <violationDetails> to "Production rights transferred due to supply delay"
+
+on terminated:
+    event: post_termination_royalty
+    actor: <partyA.name>
+    input: <salesRoyalty>,  <_salePercentages>
+    actions:
+        - update <salePercentages> as <_salePercentages>
+        - transfer <salesRoyalty> * <salePercentages>[0] to partyA
+        - transfer <salesRoyalty> * <salePercentages>[1] to partyB
+
+on terminated:
+    next_state: violated
+    event: brand_infringement
+    actor: Either Party
+    input: <brandInfringement>
+    guards: <brandInfringement> is true
+    actions:
+        - update <violationDetails> to "Trademark usage post-termination"
+        - update <violationDate> to current block timestamp
+
+on terminated:
+    final: true
+
+on violated:
+    final: true
+
+on expired:
+    final: true

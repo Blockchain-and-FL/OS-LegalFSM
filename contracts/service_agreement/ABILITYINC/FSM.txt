@@ -1,0 +1,68 @@
+contract initialization:
+    <provider.name>: "TELCOSTAR PTE, LTD."
+    <recipient.name>: "Ability Computer & Software Industries Ltd"
+    <provider.signed>: false
+    <recipient.signed>: false
+    <effectiveDate>: null
+    <terminationDate>: "2020-12-31"
+    <terminationNoticePeriod>: 90 days
+    <terminationNoticeDate>: null
+    <isTerminated>: false
+    <ipRights>: <recipient.name>
+    <transferStatus>: false
+
+on draft:
+    initial: true
+    next_state: active
+    actor: Either Party
+    event: sign_agreement
+    actions:
+        - update <provider.signed> to true if current actor is <provider.name>
+        - update <recipient.signed> to true if current actor is <recipient.name>
+        - if both <provider.signed> and <recipient.signed>:
+            - record <effectiveDate>
+
+on active:
+    event: notify_termination
+    actor: Either Party
+    guards: before <terminationNoticePeriod> of <terminationDate>
+    actions:
+        - record <terminationNoticeDate>
+
+on active:
+    next_state: terminated
+    event: terminate_agreement
+    guards: before <terminationDate> and <terminationNoticeDate> is not null
+    actions:
+        - update <isTerminated> to true
+
+on active:
+    event: transfer_ip_rights
+    actor: <provider.name>
+    actions:
+        - update <ipRights> to <recipient.name>
+
+on active:
+    event: request_transfer
+    actor: <recipient.name>
+    input: <writtenApproval>
+
+on active:
+    event: transfer_contract
+    actor: <provider.name>
+    guards: <transferStatus> is false and <writtenApproval> is true
+    actions:
+        - update <transferStatus> to true
+
+
+on terminated:
+    next_state: violated
+    event: brand_infringement_violate
+    actor: Either Party
+    input: <brandInfringement>
+    guards: <brandInfringement> is true
+    actions:
+        - update <violationDetails> to "Brand infringement after termination"
+
+on terminated:
+    final: true

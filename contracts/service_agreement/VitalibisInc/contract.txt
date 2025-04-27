@@ -1,0 +1,42 @@
+SERVICES AND HOSTING AGREEMENT
+This Services and Hosting Agreement ("Agreement") is entered into on the later of the dates shown below, by and between:
+ VITALIBIS INC ("Licensee")
+ VOTOCAST, Inc. ("VOTOCAST")
+
+
+
+1. Effective Date and Term
+   The Agreement shall be effective as of the date signed by the last Party (“Effective Date”).
+    The Agreement shall have an initial term of one (1) year and shall automatically renew for successive one (1) year terms, unless terminated earlier by either Party upon at least one hundred eighty (180) days written notice prior to the expiration of the thencurrent term.
+
+
+
+2. Termination
+   Licensee may terminate this Agreement with at least 180 days' written notice without further obligation.
+
+
+
+3. NonSolicitation
+   During the term of this Agreement and for twelve (12) months after termination, neither Party may solicit or hire employees or representatives of the other Party without prior written consent. Breach of this provision shall result in liquidated damages of two times the individual’s annual salary and bonus.
+
+
+
+4. Service Fees and Rate Changes
+   VOTOCAST may adjust service fees during any Renewal Term, with an increase cap of ten percent (10%). If required to exceed this cap, VOTOCAST must provide costrelated documentation.
+
+
+
+5. Ownership and License
+   All ownership rights to VOTOCAST Materials remain with VOTOCAST. Licensee assigns any potential rights to VOTOCAST.
+    VOTOCAST is granted a nonexclusive, royaltyfree license to use Licensee Content for service provision.
+
+
+
+6. Liability Limitation
+   VOTOCAST's total liability shall not exceed the total fees paid by Licensee under this Agreement.
+    VOTOCAST shall not be liable for indirect, incidental, or punitive damages, including lost profits or data.
+
+
+
+7. Governing Law
+   This Agreement shall be governed by the laws of the State of California.

@@ -1,0 +1,60 @@
+1. 合同各方
+英文原文:
+Provider: TELCOSTAR PTE, LTD.
+Recipient: Ability Computer & Software Industries Ltd
+Both entities together as "Parties."
+中文翻译:
+提供方（Provider）：TELCOSTAR PTE, LTD.
+接收方（Recipient）：Ability Computer & Software Industries Ltd
+双方统称为“合同方”（Parties）。
+2. 合同生效与期限
+英文原文:
+This Agreement shall be deemed effective as of the Effective Date and shall terminate on December 31, 2020, unless terminated earlier in accordance with Section 3.2.
+
+中文翻译:
+本协议自生效日起生效，并将于2020年12月31日终止，除非根据第3.2条提前终止。
+
+逻辑:
+合同明确了生效日期和结束日期，同时提供了提前终止的可能性。
+
+3. 提前终止条款
+英文原文:
+Each of the Recipient and the Provider may, in their sole discretion, terminate this Agreement in whole or in part, at any time without cause, and without liability except for required payment for services rendered and reimbursement for authorized expenses incurred, by providing at least 90 days' prior written notice.
+
+中文翻译:
+接收方与提供方均可全权酌情决定在任何时间提前终止本协议，无需说明理由，且不承担任何责任，但需支付已提供服务的费用并报销已批准的费用，提前终止需至少提前90天书面通知对方。
+
+逻辑:
+合同允许双方单方面提前终止，并规定通知时间及相关费用处理规则。
+
+4. 知识产权条款
+英文原文:
+
+All writings or works of authorship, including program codes or documentation, produced by Provider for the Recipient, are considered "works made for hire" and the exclusive property of the Recipient.
+Provider hereby irrevocably assigns to the Recipient all rights, title, and interest in any invention, technique, process, device, discovery, or know-how developed during the performance of services.
+中文翻译:
+
+所有由提供方为接收方创作的文字或作品（包括程序代码或文档）均视为“受雇创作”作品，且为接收方的专属财产。
+提供方在履行服务期间开发的任何发明、技术、工艺、设备、发现或专有技术的所有权、权益和利益均不可撤销地转让给接收方。
+逻辑:
+明确了知识产权归属权，将所有相关成果归于接收方。
+
+5. 不可转让条款
+英文原文:
+Provider may not assign, delegate, or transfer this Agreement or any of its rights, interests, or obligations without prior written approval from the Recipient.
+
+中文翻译:
+未经接收方书面批准，提供方不得转让、委派或转移本协议或其任何权利、利益或义务。
+
+逻辑:
+保护合同的稳定性，避免未经许可的转让行为。
+
+6. 法律适用与争议解决
+英文原文:
+This Agreement shall be governed by and construed in accordance with the domestic laws of the State of Israel, without giving effect to any conflict of law provision or rule.
+
+中文翻译:
+本协议受以色列国内法律管辖并按其解释，不适用任何法律冲突条款或规则。
+
+逻辑:
+明确了管辖法律，有助于统一处理争议。

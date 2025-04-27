@@ -1,0 +1,108 @@
+contract initialization:
+    <partyA.name>: "Erchonia Corporation"
+    <partyB.name>: "InnerScope Hearing Technologies Inc(Distributor)"
+    <partyA.signed>: false
+    <partyB.signed>: false
+    <executionDate>: null
+    <endDate>： null
+    <effectivePeriod>: 3 * 365 days
+    <renewalPeriod>: 3 * 365 days
+    <performanceGoalsAgreed>: false
+    <terminationNoticePeriod>: 90 days
+    <terminationNoticeDate>: null
+    <territory>: "Defined in Exhibit B"
+    <exclusiveRights>: true
+    <minimumPerformanceCheck>: false
+    <writtenApprovalForCompetition>: false
+    <intellectualPropertyRights>: <partyA.name>
+    <trademarkUsage>: false
+    <isRenewed>: false
+
+state transitions:
+
+on draft:
+    initial: true
+    next_state: active
+    actor: Either Party
+    event: sign_agreement
+    actions:
+        - update <partyA.signed> to true if current actor is partyA
+        - update <partyB.signed> to true if current actor is partyB
+        - if both <partyA.signed> and <partyB.signed>:
+            - update <executionDate> to current block timestamp
+            - update <endDate> as <executionDate> + <effectivePeriod>
+
+on active:
+    event: evaluate_performance
+    actor: <partyA.name>
+    input: <performanceGoalsAgreed>
+
+on active:
+    event: check_renewal_eligibility
+    actor: Either Party
+    guards: (<performanceGoalsAgreed> is true) and within 90 days before <endDate>
+    actions:
+        - update <isRenewed> as true
+        - update <endDate> as <endDate> + <renewalPeriod>
+
+on active:
+    next_state: violated
+    event: check_minimum_performance
+    actor: <partyA.name>
+    input: <minimumPerformanceCheck>
+    guards: <minimumPerformanceCheck> is false
+    actions:
+        - update <exclusiveRights> to false
+        - record <violationDate> to current block timestamp
+
+on active:
+    event: acquire_approval_Competition
+    actor: <partyA.name>
+    input: <writtenApprovalForCompetition>
+
+on active:
+    next_state: violated
+    event: engage_competition
+    actor: <partyB.name>
+    guards: <writtenApprovalForCompetition> is false
+    actions:
+        - record <violationDate> to current block timestamp
+
+on active:
+    event: notify_termination
+    actor: Either Party
+    actions:
+        - update <terminationNoticeDate> to current block timestamp
+
+on active:
+    next_state: terminated
+    event: terminate_after_notice
+    guards: after <terminationNoticePeriod> of <terminationNoticeDate>
+    actions:
+        - update <terminationDate> to current block timestamp
+
+on active:
+    event: report_product_improvement
+    actor: <partyB.name>
+    input: <improvementDetails>
+    actions:
+        - update <intellectualPropertyRights> to <partyA.name>
+
+on active:
+    event: acquire_approval_trademarkUsage
+    actor: <partyA.name>
+    input: <trademarkUsage>
+
+on active:
+    event: trademark_usage_violation
+    next_state: violated
+    actor: <partyB.name>
+    guards: <trademarkUsage> is false
+    actions:
+        - record <violationDate> to current block timestamp
+
+on terminated:
+    final: true
+
+on violated:
+    final: true

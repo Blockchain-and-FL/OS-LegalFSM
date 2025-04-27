@@ -1,0 +1,116 @@
+contract initialization:
+    <partyA.name>: "SAP AFRICA"
+    <partyB.name>: "TELKOM"
+    <partyA.signed>: false
+    <partyB.signed>: false
+    <signDate>: null
+    <executionDate>: "2013-03-31"
+    <terminationNoticePeriod>: 30 days
+    <terminationNoticeDate>: null
+    <terminationDate>: null
+    <isTerminated>: false
+    <procurementPercentage>: 0
+    <sourceCodeAccess>: false
+    <sourceCodeAccessDate>: null
+    <stopMaintainNoticeDate>: null
+    <violationDetails>: ""
+    <violationDate>: null
+    <isViolated>: false
+    <revenueSharePercentage>: 10%
+    <maintenanceStatus>: true
+
+
+on draft:
+    initial: true
+    next_state: active
+    actor: Either Party
+    event: sign_agreement
+    actions:
+        - update <partyA.signed> to true if current actor is <partyA.name>
+        - update <partyB.signed> to true if current actor is <partyB.name>
+        - if both <partyA.signed> and <partyB.signed>:
+            - record <signDate>
+
+on active:
+    event: calculate_revenue_share
+    actor: partyB
+    input: <totalGrossRevenue>, <procurementPercentage>
+    actions:
+        - if <procurementPercentage> >= 60% and <procurementPercentage> <= 79%:
+            - update <revenueSharePercentage> to 9%
+        - if <procurementPercentage> >= 80%:
+            - update <revenueSharePercentage> to 8%
+        - calculate <revenueShareFee> as <totalGrossRevenue> * <revenueSharePercentage>
+        - transfer <revenueShareFee> to partyA
+
+on active:
+    event: notify_terminate_maintenance
+    actor: partyB
+    guards: <stopMaintainNoticeDate> is null
+    actions: record <stopMaintainNoticeDate>
+
+on active:
+    event: terminate_maintenance
+    actor: partyB
+    guards: after 3 months of <stopMaintainNoticeDate>
+    actions:
+        - update <maintenanceStatus> as false
+
+on active:
+    next_state: violated
+    event: license_violation
+    actor: Either Party
+    input: <violationType>
+    guards: <violationType> in ["source_code_disclosure", "unauthorized_copy"]
+    actions:
+        - update <violationDetails> with <violationType>
+        - record <violationDate>
+        - update <isViolated> as true
+
+on active:
+    event: notify_termination
+    actor: partyB
+    actions: record <terminationNoticeDate>
+
+on active:
+    next_state: terminated
+    event: terminate_agreement
+    guards: after <terminationNoticePeriod> of <terminationNoticeDate>
+    actions:
+        - record <terminationDate>
+        - update <isTerminated> to true
+
+
+on active:
+    next_state: terminated
+    event: auto_terminate_agreement
+    actor: either party
+    input: <isBankrupt>
+    guards: <isBankrupt> is true
+    actions:
+        - record <terminationDate>
+        - update <isTerminated> as true
+
+on active:
+    event: request_source_code_access
+    actor: partyB
+    actions:
+        - update <sourceCodeAccessStatus> as true
+        - record <sourceCodeAccessDate>
+
+on active:
+    next_state: violated
+    event: unauthorized_use
+    actor: partyB
+    input: <unauthorizedUsage>
+    guards: <unauthorizedUsage> is true
+    actions:
+        - record <violationDate>
+        - update <violationDetails> to "Unauthorized use of SOFTWARE or Source Code"
+        - update <isViolated> as true
+
+on terminated:
+    final: true
+
+on violated:
+    final: true

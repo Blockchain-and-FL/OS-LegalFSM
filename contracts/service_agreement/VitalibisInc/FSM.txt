@@ -1,0 +1,108 @@
+contract initialization:
+    <partyA.name>: "VITALIBIS INC"
+    <partyB.name>: "VOTOCAST, Inc."
+    <partyA.signed>: false
+    <partyB.signed>: false
+    <executionDate>: null
+    <effectivePeriod>: 1 * 365 days
+    <renewalPeriod>: 1 * 365 days
+    <terminationNoticePeriod>: 180 days
+    <nonSolicitationPeriod>: 12 * 30 days
+    <nonSolicitationViolated>: false
+    <adjustRateNoticeDate>: null
+    <adjustFeeDate>: null
+    <expectedRateChangeLimit>: 10%
+    <rateChangeNoticePeriod>: 30 days
+    <rateChangeApproval>: false
+    <rateChangeDocumentation>: false
+    <ownershipTransfer>: true
+    <patentOwnership>: <partyB.name>
+    <agreementJurisdiction>: "California"
+    <terminationDate>: null
+    <isTerminated>: false
+    <isRenewed>: false
+
+state transitions:
+
+on draft:
+    initial: true
+    next_state: active
+    actor: Either Party
+    event: sign_agreement
+    actions:
+        - update <partyA.signed> to true if current actor is <partyA.name>
+        - update <partyB.signed> to true if current actor is <partyB.name>
+        - if both <partyA.signed> and <partyB.signed>:
+            - update <executionDate> to current block timestamp
+            - update <endDate> as <executionDate> + <effectivePeriod>
+
+on active:
+    event: contract_renewal_check
+    guards: after <endDate> and <isTerminated> is false
+    actions:
+        - update <isRenewed> as true
+        - update <endDate> as <endDate> + <renewalPeriod>
+
+on active:
+    event: notify_termination
+    actor: Either Party
+    guards: before <terminationNoticePeriod> of <endDate>
+    actions: update <terminationNoticeDate> to current block timestamp
+
+on active:
+    next_state: terminated
+    event: terminate_agreement
+    guards: before <endDate> and <terminationNoticeDate> is not null
+    actions:
+        - update <terminationDate> to current block timestamp
+        - update <isTerminated> as true
+
+on active:
+    event: adjust_rate_notice
+    actor: <partyB.name>
+    input: <rateChangeLimit>, <rateChangeDocumentation>
+    guards: <isRenewed> is true
+    actions:
+        - if (<rateChangeLimit> < <expectedRateChangeLimit>):
+            - update <rateChangeApproval> to true
+        - if <rateChangeLimit> > <expectedRateChangeLimit>:
+            - update <rateChangeApproval> to true if <rateChangeDocumentation> is true
+        - if <rateChangeApproval> is true:
+            - record <adjustRateNoticeDate>
+
+on active:
+    event: adjust_fee
+    actor: <partyB.name>
+    guards: after <rateChangeNoticePeriod> of <adjustRateNoticeDate>
+    actions: record <adjustFeeDate>
+
+
+on active:
+    event: check_service_interruption
+    actor: <partyB.name>
+    input: <serviceInterruptHour>, <currentMonthFee>, <penaltyFee>
+    guards: (<serviceInterruptHour> > 1 hour) and (<penaltyFee> < <currentMonthFee>)
+    actions:  transfer <penaltyFee> to partyA
+
+on active:
+    event: enforce_non_solicitation
+    actor: Either Party
+    input: <salary>,<nonSolicitationViolated>
+    guards:
+        - (before <nonSolicitationPeriod>+ <endDate>) or (before <nonSolicitationPeriod>+ <terminationDate>)
+        - <nonSolicitationViolated> is true
+    actions:
+        - calculate <penalty> as two times of <salary>
+        - transfer <penalty> to another actor party
+
+on active:
+    event: transfer_ownership
+    actor: <partyA.name>
+    guards: <ownershipTransfer> is true
+    actions:
+        - update <patentOwnership> to <partyB.name>
+
+on terminated:
+    final: true
+
+

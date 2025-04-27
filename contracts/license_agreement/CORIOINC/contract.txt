@@ -1,0 +1,32 @@
+LICENSE AND HOSTING AGREEMENT
+
+THIS AGREEMENT is entered into as of October 29, 1999, by and between:
+
+Corio Inc. ("CORIO"), a corporation having its principal place of business at [Address].
+Commerce One, Inc. ("COMMERCE ONE"), a corporation having its principal place of business at [Address].
+1. TERM AND TERMINATION
+The Agreement shall commence on the Effective Date and remain in effect for an initial period of five (5) years.
+Thereafter, it shall automatically renew for successive one (1) year periods unless either party provides written termination notice at least thirty (30) days before expiration.
+2. LICENSE GRANT
+COMMERCE ONE grants CORIO a non-exclusive, non-transferable, fee-bearing, perpetual license to:
+Install and operate the Software on CORIO’s servers.
+Provide remote access to Customers.
+Sublicense Customers for access through CORIO’s servers.
+Use COMMERCE ONE’s tools, subject to third-party software restrictions.
+3. ESCROW AND SOURCE CODE RELEASE
+Within sixty (60) days, COMMERCE ONE shall enter into an escrow agreement with CORIO and an independent Escrow Agent.
+CORIO shall bear all costs of escrow account maintenance.
+If COMMERCE ONE ceases business or breaches maintenance obligations, CORIO may request source code release.
+4. INTELLECTUAL PROPERTY RIGHTS
+All software developments solely created by CORIO shall be owned by CORIO.
+If COMMERCE ONE continues supporting any Developments, all rights belong to COMMERCE ONE.
+Ownership of joint or derivative works shall be negotiated before development.
+5. SUPPORT AND MAINTENANCE
+Subject to CORIO’s payment of the annual fee, COMMERCE ONE shall provide ongoing support for all Customers accessing the Software before termination.
+6. AUDIT RIGHTS
+Financial records shall be maintained for at least three (3) years and available for inspection.
+If an audit reveals an underpayment exceeding five percent (5%), CORIO shall reimburse the audit cost.
+7. LIABILITY LIMITATIONS
+Except for intellectual property breaches, neither party’s liability shall exceed the total amount paid for the transaction in question.
+8. GOVERNING LAW
+This Agreement shall be governed by the laws of the State of California, excluding conflict of laws principles.

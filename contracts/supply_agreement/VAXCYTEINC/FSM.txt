@@ -1,0 +1,116 @@
+contract initialization:
+    <partyA.name>: "SutroVax"
+    <partyB.name>: "Sutro"
+    <partyA.signed>: false
+    <partyB.signed>: false
+    <contractEffectiveDate>: "2018-05-29"
+    <contractEndDate>: "2021-07-31"
+    <terminationNoticePeriod>: 60 days
+    <terminationNoticeDate>: null
+    <terminationDate>: null
+    <alternativeSupplierApproved>: false
+    <priorityAllocation>: false
+    <minimumCapacity>: 10000
+    <productQualityStatus>: true
+    <auditStatus>: null
+    <insuranceStatus>: [true,true]
+    <violationDetails>: ""
+    <isTerminated>: false
+    <penaltyCompensation>: 0
+
+
+on draft:
+    initial: true
+    next_state: active
+    actor: Either Party
+    event: sign_agreement
+    actions:
+        - update <partyA.signed> to true if current actor is <partyA.name>
+        - update <partyB.signed> to true if current actor is <partyB.name>
+        - if both <partyA.signed> and <partyB.signed> and between contract effective period:
+            - record <signDate>
+
+on active:
+    event: contract_renewal_check
+    actor: Either Party
+    input: <renewPeriod>
+    guards: after <contractEndDate> and <isTerminated> is false
+    actions:
+        - update <isRenewed> as true
+        - update <contractEndDate> as <contractEndDate> + <renewPeriod>
+
+on active:
+    event: notify_termination
+    actor: Either Party
+    guards: before <terminationNoticePeriod> of <contractEndDate>
+    actions: record <terminationNoticeDate>
+
+on active:
+    next_state: terminated
+    event: early_termination
+    actor: <partyA.name>
+    guards: before <contractEndDate> and <terminationNoticeDate> is not null
+    actions:
+        - record <terminationDate>
+        - update <isTerminated> as true
+
+on active:
+    event: allocate_priority_capacity
+    actor: <partyB.name>
+    input: <capacity>
+    guards: <capacity> > <minimumCapacity> and <priorityAllocation> is false
+    actions:
+        - update <priorityAllocation> to true
+
+on active:
+    event: approve_alternative_supplier
+    actor: <partyB.name>
+    actions:
+        - update <alternativeSupplierApproved> to true
+
+on active:
+    event: conduct_audit
+    actor: <partyA.name>
+    input: <auditStatus>
+    actions:
+        - update <auditStatus>
+
+on active:
+    next_state: violated
+    event: product_quality_violation
+    actor: Either Party
+    guards: <productQualityStatus> is false
+    actions:
+        - update <violationDetails> to "Product quality does not meet agreement"
+
+
+on active:
+    event: update_insurance_status
+    actor: Either Party
+    input: <newInsuranceStatus>
+    actions:
+        - update <insuranceStatus> to <newInsuranceStatus> according to current actor
+
+on active:
+    event: late_product_supply
+    actor: <partyA.name>
+    input: <penaltyAmount>, <penaltyDetails>, <agreedDeliveryDate>
+    guards: after <agreedDeliveryDate>
+    actions:
+        - update <compensationAmount> to <penaltyAmount>
+        - record <penaltyDetails> as provided input
+        - notify <partyB.name> of compensation update
+
+on active:
+    event: late_product_supply
+    actor: <partyB.name>
+    guards: if <compensationAmount> is not 0
+    actions:
+        - transfer <compensationAmount> to partyA
+        - set <compensationAmount> to 0 if transfer successfully
+
+on terminated:
+    final: true
+
+on violated:
+    final: true

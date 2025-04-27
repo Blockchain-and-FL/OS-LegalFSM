@@ -1,0 +1,72 @@
+1. 合同有效期
+条款原文：
+
+"Unless terminated in accordance with the provisions of Section 10.2 below, the term of this Agreement shall commence on the Effective Date and shall continue in effect for a FIVE (5) year period."
+
+中文翻译：
+
+除非根据下文第10.2条的规定终止，本协议自生效日起有效，持续五（5）年。
+
+合约逻辑：
+
+本协议在生效日期开始执行，且有效期为五年。若根据合同第10.2条的相关规定可以终止协议。
+2. 法律适用和管辖
+条款原文：
+
+"This Agreement is to be governed by and construed in accordance with the laws of the State of New York, United States, notwithstanding any conflict of law provisions to the contrary."
+
+中文翻译：
+
+本协议应根据美国纽约州的法律进行解释和适用，尽管存在任何相冲突的法律规定。
+
+合约逻辑：
+
+本协议受纽约州法律管辖，不受其他法律规定的影响。
+3. 合同终止和买断条款
+条款原文：
+
+"In the case that either company is acquired by, or merges with, another company which has reason to not wish to continue the relationship, that company may make a contract buyout payment [] for the [], with a [] buyout payment amount of []."
+
+中文翻译：
+
+如果任一方公司被收购或与另一公司合并，并且该公司有理由不愿继续合作，则该公司可支付买断费用 [] 来解除合同关系，买断费用金额为 []。
+
+合约逻辑：
+
+如果任一方公司被收购或合并，且新方不希望继续合作，收购方可以通过支付买断费用来终止合同，买断金额需要双方商定。
+4. 责任限制
+条款原文：
+
+"NOTWITHSTANDING ANYTHING IN THIS AGREEMENT TO THE CONTRARY, IN NO EVENT WILL EITHER PARTY BE LIABLE FOR ANY SPECIAL, INCIDENTAL, CONSEQUENTIAL OR INDIRECT DAMAGES ARISING OUT OF THIS AGREEMENT, HOWEVER CAUSED AND ON ANY THEORY OF LIABILITY."
+
+中文翻译：
+
+尽管本协议中有任何相反的规定，任何一方在任何情况下均不对由本协议引起的特殊、偶然、后果性或间接损害负责，无论其原因或责任理论如何。
+
+合约逻辑：
+
+双方明确排除了因协议引起的间接损失、特殊损失和后果性损害的责任。
+5. 不合格产品的处理
+条款原文：
+
+"If, upon inspecting and testing the API, INTERSECT determines that a lot of API does not conform to the Product Specifications, then INTERSECT shall, within such thirty (30) day period, give HOVIONE written notice of such non-conformity (setting forth the details of such non-conformity): Unless HOVIONE objects, within 20 working days from the notice by INTERSECT, to the non-conformity INTERSECT will return the non-conforming API to HOVIONE."
+
+中文翻译：
+
+如果INTERSECT在检查和测试API时，发现某批API不符合产品规格，INTERSECT应在30天内书面通知HOVIONE该不合格情况（并详细说明不合格的具体情况）。除非HOVIONE在收到INTERSECT通知后的20个工作日内提出异议，否则INTERSECT将把不合格的API退还给HOVIONE。
+
+合约逻辑：
+
+如果API产品不符合规格，INTERSECT有责任在30天内通知HOVIONE，并详细说明不合格原因。如果HOVIONE在20个工作日内不提出异议，INTERSECT则退还不合格产品。
+6. 保险要求
+条款原文：
+
+"During the term of this Agreement and for a period [] after any expiration or termination of this Agreement, each of INTERSECT and HOVIONE shall maintain in full force and effect a comprehensive general liability insurance policy, including Products Liability coverage, with minimum limits of [] for bodily injury including death."
+
+中文翻译：
+
+在本协议有效期内以及协议终止后 [] 一段时间内，INTERSECT和HOVIONE应维持有效的全面责任保险，包括产品责任保险，且最低保险额度为 []，涵盖包括死亡在内的身体伤害。
+
+合约逻辑：
+
+双方在协议有效期内及协议终止后需要保持有效的责任保险，确保覆盖包括产品责任在内的伤害。

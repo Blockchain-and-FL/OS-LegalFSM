@@ -1,0 +1,120 @@
+contract initialization:
+    <partyA.name>: "Dazzle Interactive Network Technologies Co., Ltd."
+    <partyB.name>: "Shenzhen iDreamSky Technology Co., Ltd."
+    <partyA.signed>: false
+    <partyB.signed>: false
+    <executionDate>: "2013-01-01"
+    <effectivePeriod>: 365 days
+    <isRenewed>: false
+    <renewPeriod>: 365 days
+    <terminationNoticePeriod>: 30 days
+    <terminationNoticeDate>: null
+    <terminationDate>: null
+    <isTerminated>: false
+    <violationDetails>: ""
+    <violationDate>: null
+    <competitorAdvertisement>: false
+    <transferRequest>: false
+    <transferApproval>: false
+    <performanceBond>: 0
+    <violationCount>: 0
+    <totalRevenue>: 0
+    <badDebtRate>: 0
+    <feeCollectionRate>: 0
+    <loss>: 0
+    <partyB.exitGracePeriodStatus>: false
+    <partyB.notifyChange>: false
+
+
+on draft:
+    initial: true
+    next_state: active
+    actor: Either Party
+    event: sign_agreement
+    actions:
+        - update <partyA.signed> to true if current actor is <partyA.name>
+        - update <partyB.signed> to true if current actor is <partyB.name>
+        - if both <partyA.signed> and <partyB.signed>:
+            - update <executionDate> to current block timestamp
+            - update <endDate> as <executionDate> + <effectivePeriod>
+
+on active:
+    event: contract_renewal_check
+    input: <renew_decision>
+    guards:
+        - before <endDate> and <isTerminated> is false and <isRenewed> is false
+    actions:
+        - if <renew_decision> is true:
+            - update <isRenewed> to true
+            - update <endDate> as <endDate> + <renewPeriod>
+        - else:
+            - next_state: expired
+            - record <terminationDate>
+            - update <isTerminated> to true
+
+
+on active:
+    next_state: violated
+    event: breach_advertisement
+    actor: Either Party
+    input: <competitorAdvertisement>
+    guards: <competitorAdvertisement> is true
+    actions:
+        - record <violationDate>
+        - update <violationDetails> to "Advertising on competing platform"
+
+
+on active:
+    event: business_change_notification
+    actor: <partyB.name>
+    input: <businessChange>
+    guards: <businessChange> is true
+    actions:
+        - update <partyB.notifyChange> to true
+        - update <partyB.exitGracePeriodStatus> as true
+
+
+on active:
+    event: transfer_contract
+    actor: <partyB.name>
+    input: <transferRequest>, <transferApproval>, <loss>
+    guards: <transferRequest> is true and <transferApproval> is false
+    actions:
+        - record <violationDate>
+        - update <violationDetails> to "Transfer without Party A's consent"
+        - update <isTerminated> as true
+        - transfer <loss> to partyA
+
+on active:
+    event: revenue_settlement
+    actor: <partyA.name>
+    input: <totalRevenue>, <badDebtRate>, <feeCollectionRate>
+    guards: <totalRevenue> > 0
+    actions:
+        - if <feeCollectionRate> > 15%: <feeCollectionRate> = 15%
+        - update <partyB.revenue> as <totalRevenue> * (1 - <badDebtRate> - <feeCollectionRate>) * 70%
+        - update <partyA.revenue> as <totalRevenue> * (1 - <badDebtRate> - <feeCollectionRate>) * 30%
+
+on active:
+    next_state: violated
+    event: breach_contract
+    actor: <partyB.name>
+    input: <violationOccurred>
+    guards: <violationOccurred> is true
+    actions:
+        - update <violationDetails> to "Contract breach"
+        - update <performanceBond> as <performanceBond> + 5000
+        - <violationCount> add 1
+        - if <violationCount> >= 3:
+            - update <isTerminated> as true
+            - update <terminationDate> to current block timestamp
+            - transfer <performanceBond> to partyA
+
+on expired:
+    final: true
+
+on terminated:
+    final: true
+
+on violated:
+    final: true

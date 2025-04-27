@@ -1,0 +1,71 @@
+contract initialization:
+    <partyA.name>: "Trust"
+    <partyB.name>: "Adviser"
+    <partyA.signed>: false
+    <partyB.signed>: false
+    <regulatoryAgency>: null
+    <executionDate>: "2020-06-24"
+    <effectivePeriod>: 2 * 365 days
+    <terminationNoticePeriod>: 60 days
+    <terminationNoticeDate>: null
+    <terminationDate>: null
+    <isTerminated>: false
+    <isManagementActive>: true
+    <auditRecords>: []
+    <violationDetails>: ""
+    <violationDate>: null
+    <isRenewed>: false
+    <renewPeriod>: null
+
+
+on draft:
+    initial: true
+    next_state: active
+    actor: Either Party
+    event: sign_agreement
+    actions:
+        - update <partyA.signed> to true if current actor is <partyA.name>
+        - update <partyB.signed> to true if current actor is <partyB.name>
+        - if both <partyA.signed> and <partyB.signed>:
+            - update <endDate> as <executionDate> + <effectivePeriod>
+
+on active:
+    next_state: terminated
+    event: management_terminated
+    guards: <isManagementActive> is false
+    actions:
+        - update <isTerminated> as true
+        - update <terminationDate> to current block timestamp
+
+on active:
+    event: notify_termination
+    actor: Either Party
+    guards: before <endDate> - <terminationNoticePeriod>
+    actions:
+        -  record <terminationNoticeDate>
+
+on active:
+    next_state: terminated
+    event: terminate_agreement
+    guards: <terminationNoticeDate> is not null and before <endDate>
+    actions:
+        - record <terminationDate>
+        - update <isTerminated> as true
+
+on active:
+    event: request_audit
+    actor: <partyA.name> or <regulatoryAgency>
+    actions:
+        - grant access to <auditRecords> for current actor
+
+
+on active:
+    event: report_error
+    actor: <partyB.name>
+    input: <errorDetails>
+    actions:
+        - record <errorDetails> for audit
+
+on terminated:
+    final: true
+

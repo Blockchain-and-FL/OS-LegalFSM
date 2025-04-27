@@ -1,0 +1,25 @@
+Cooperation Agreement
+
+This Cooperation Agreement ("Agreement") is made and entered into between Beike Internet Security Technology Co., Ltd. ("Party A") and Baidu Online Network Technology (Beijing) Co., Ltd. ("Party B") effective from May 1, 2013.
+
+1. Term and Validity of the Agreement
+The Agreement is effective from May 1, 2013, and the term of the cooperation is from May 1, 2013, to April 30, 2015.
+One month prior to the expiry of the cooperation term, the parties may negotiate any further cooperation. If no agreement is reached, this Agreement will terminate upon expiry.
+The execution, validity, construction, enforcement, and settlement of any disputes under this Agreement shall be governed by the laws of the People's Republic of China.
+2. Non-compete Clause
+During the cooperation term, Party A agrees not to engage in any form of cooperation with Qihoo 360 unless Party A needs such cooperation for business or technology purposes and has obtained prior consent from Party B.
+Any actions that may harm Baidu's user rights, damage user experience, disrupt market cooperation, affect Baidu’s products or business reputation, constitute unfair competition against Baidu, or violate Baidu's legal rights are strictly prohibited.
+3. Revenue Sharing and Traffic Terms
+Revenue Sharing: The actual revenues derived from Baidu promotion services on search result pages shall be divided proportionately. Party A shall bear the taxes payable on its share of the revenue.
+Default and Non-default Traffic:
+Cheetah Browser’s address bar, search bar, homepage/blank page shall default to Baidu Search as the search engine.
+Default traffic refers to traffic from the website address and Cheetah Browser.
+The average daily non-default traffic must not exceed the default traffic; if it does, the excess traffic will not be included in the revenue share calculation.
+Traffic and Revenue Proportions:
+If the default traffic is below a certain threshold (e.g., ***), the revenue share for default traffic is ***%, and the revenue share for non-default traffic is ***%.
+If the default traffic exceeds a certain threshold, the respective revenue shares for default and non-default traffic will be adjusted accordingly.
+4. Restrictions on Use of Information and Functions
+No Commercial Use: Party A shall not use the functions and information provided by Party B for any commercial activities.
+No Assignment: Party A shall not assign any functions or contents used in the website column(s) subject to this cooperation agreement to any third party.
+5. Breach and Liquidated Damages
+In the event that Party B breaches any covenant of this Agreement, Party A has the right to terminate the Agreement at any time and require Party B to pay 30% of Party A's share of the revenue as liquidated damages.

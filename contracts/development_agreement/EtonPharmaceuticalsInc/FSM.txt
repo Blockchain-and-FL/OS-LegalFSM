@@ -1,0 +1,96 @@
+contract initialization:
+    <partyA.name>: "Aucta Pharmaceuticals, Inc."
+    <partyB.name>: "Eton Pharmaceuticals, Inc."
+    <partyA.signed>: false
+    <partyB.signed>: false
+    <fdaDeadline>: "2019-09-02"
+    <royaltyRate>: 15%
+    <executionDate>: null
+    <netSalesRoyaltyFloor>: $15000
+    <calculationInterval>: 120 days
+    <licenseOwnership>: <partyB>
+    <terminationNoticePeriod>: 180 days
+    <supplyAgreementSigned>: false
+    <fdaApplicationAccepted>: false
+    <royalty>: 0
+
+
+state transitions:
+
+on draft:
+    initial: true
+    next_state: pending_conditions
+    actor: Either Party
+    event: sign_contract_by_party
+    actions:
+        - update <partyA.signed> to true if current actor is partyA
+        - update <partyB.signed> to true if current actor is partyB
+        - if both <partyA.signed> and <partyB.signed>:
+            - update <executionDate> to current block timestamp
+
+on pending_conditions:
+    next_state: awaiting_supply_agreement
+    event: pending_condition1
+
+on pending_conditions:
+    next_state: awaiting_fda_acceptance
+    event: pending_condition2
+
+on awaiting_supply_agreement:
+    next_state: final_verify
+    event: sign_supply_agreement
+    guards: within 45 days after <executionDate>
+    actions: update <supplyAgreementSigned> to true
+
+on awaiting_fda_acceptance:
+    next_state: final_verify
+    event: accept_fda_application
+    guards: before <fdaDeadline>
+    actions: update <fdaApplicationAccepted> to true
+
+on final_verify:
+    next_state: active
+    event: finalize_conditions
+    guards: <supplyAgreementSigned> is true and <fdaApplicationAccepted> is true
+    actions: update <effectiveDate> to current block timestamp
+
+on active:
+    event: periodic_calculate_royalty
+    guards: <salesAmount> > <netSalesRoyaltyFloor>, before <nextCalculationDate>
+    actions:
+        - calculate <royalty> as <royaltyRate> of <salesAmount>
+        - transfer <royalty> to <partyB>
+        - update <nextCalculationDate> as (current timestamp + <calculationInterval>)
+
+on active:
+    next_state: terminated
+    event: terminate_contract
+    actor: <partyB>
+    guards: after (<effectiveDate> + 180 days)
+    actions: update <endDate>
+
+on active:
+    next_state: terminated
+    event: contract_expiration
+    guards: after <endDate>
+    actions: update <licenseOwnership> to <partyA>, update <endDate>
+
+on active:
+    next_state: terminated
+    event: breach_contract
+    actor: Either Party
+    input: <breachFlag>, <breachReason>, <damage_fee>
+    guards: <breachFlag> is true
+    actions: update <damage_fee>, record <breachReason>, update <licenseOwnership> to <partyA>, update <endDate>
+
+on terminated:
+    next_state: violated
+    event: enforce_exclusivity
+    input: <developedProducts>
+    guards: within 2 * 365 days after <endDate> and <developedProducts> > 2
+
+on terminated:
+    final: true
+
+on violated:
+    final: true

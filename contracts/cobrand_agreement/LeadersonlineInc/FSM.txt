@@ -1,0 +1,119 @@
+contract initialization:
+    <partyA.name>: "VerticalNet"
+    <partyB.name>: "LeadersOnline"
+    <executionDate>: "2000-03-15"
+    <endDate>: "2001-06-15"
+    <renewalPeriod>:  365 days
+    <terminationNoticePeriod>: 90 days
+    <competingProductsRestriction>: true
+    <auditRights>: true
+    <auditPeriod>: 12 * 30 days
+    <seasonAdThreshold>: 1000000
+    <addTotalDemand>: 10000000
+    <payPercentage>: 15%
+    <recommendFee>: 1000
+
+
+on draft:
+    initial: true
+    next_state: active
+    actor: Either Party
+    event: sign_agreement
+    actions:
+        - update <partyA.signed> to true if current actor is partyA
+        - update <partyB.signed> to true if current actor is partyB
+        - if both <partyA.signed> and <partyB.signed>:
+            - update <executionDate> to current block timestamp
+            - update  <nextIncomePayDate> to <executionDate> + 30 days
+            - update  <nextAdFeeDate> to <executionDate> + 120 days
+
+
+on active:
+    event: renew_agreement
+    actor: <partyA.name>
+    input: <renew_approval>
+    guards:  before <endDate> and if <renew_approval> is true
+    actions:
+        - update <isRenewed> as true
+        - update <endDate> as <endDate> + <renewPeriod>
+
+on active:
+    next_state: terminated
+    event: terminate_agreement
+    guards: <terminationNoticeDate> is not null
+    actions:
+        - record <terminationDate>
+        - add <partyA.name>,<partyB.name> to <dataOwnership>
+
+on active:
+    next_state: violated
+    event: breach_advertisement
+    actor: Either Party
+    input: <competitorAdvertisement>
+    guards: <competitorAdvertisement> is true
+    actions: record <violationDate>
+
+on active:
+    event: transfer_approval
+    actor: <partyB.name>
+    input: <writtenApproval>
+
+on active:
+    event: transfer_contract
+    actor: <partyA.name>
+    input: <writtenApproval>, <isCompetitor>, <transferParty>
+    guards: <controlChange> is true and <isCompetitor> is false and <writtenApproval> is true
+    actions:
+        - update <transferStatus> as true
+        - update actor as <transferParty>
+
+on active:
+    event: pay_on_success_candidate
+    actor: <partyB.name>
+    input: <recommendCheck>
+    guards: <recommendCheck> is true
+    actions:
+        - transfer <recommendFee> to partyA
+        - update <recommendCheck> to false
+
+on active:
+    event: pay_income
+    actor: <partyB.name>
+    input: <income>
+    guards: after <nextIncomePayDate>
+    actions:
+        - transfer <income> * <payPercentage> to partyA
+        - add <income> to <incomes>
+        - update  <nextIncomePayDate> as  <nextIncomePayDate> + 30 days
+
+on active:
+    event: ad_fee_requirements
+    actor: <partyB.name>
+    input: <adFee>
+    guards: after <nextAdFeeDate> and <adFee> > <seasonAdThreshold>
+    actions:
+        - transfer <income> to partyA
+        - add to <addTotalFee>
+        - update  <nextAdFeeDate> as  <nextAdFeeDate> + 120 days
+
+
+on active:
+    next_state: terminated
+    event: ad_fee_violate
+    actor: <partyB.name>
+    guards: after <endDate> and <addTotalFee> < <addTotalDemand>
+    actions: record <violationDate>
+
+
+on active:
+    event: audit_provide
+    actor: <partyB.name>
+    input: <auditCheck>
+    guards: within <auditPeriod> of (<nextIncomePayDate> - 30 days)  and <auditCheck> is true
+    actions: record <auditProvideDate>
+
+on terminated:
+    final: true
+
+on violated:
+    final: true

@@ -1,0 +1,105 @@
+contract initialization:
+    <partyA.name>: "Beike Internet Security Technology Co., Ltd."
+    <partyB.name>: "Baidu Online Network Technology (Beijing) Co., Ltd."
+    <partyA.signed>: false
+    <partyB.signed>: false
+    <executionDate>: "2013-05-01"
+    <endDate>: "2015-04-30"
+    <isRenewed>: false
+    <renewPeriod>: 12 * 30 days
+    <terminationNoticePeriod>: 30 days
+    <terminationNoticeDate>: null
+    <terminationDate>: null
+    <defaultTraffic>: 0
+    <nonDefaultTraffic>: 0
+    <partyA.revenueShare>: 0
+    <revenueShareDefault>: 0
+    <revenueShareNonDefault>: 0
+    <isTerminated>: false
+    <isViolated>: false
+    <violationDetails>: ""
+    <violationDate>: null
+    <threshold>: 50000
+
+on draft:
+    initial: true
+    next_state: active
+    actor: Either Party
+    event: sign_agreement
+    actions:
+        - update <partyA.signed> to true if current actor is <partyA.name>
+        - update <partyB.signed> to true if current actor is <partyB.name>
+        - if both <partyA.signed> and <partyB.signed>:
+            - update <executionDate> to current block timestamp
+
+on active:
+    event: renew_decision
+    actor: Either Party
+    input: <both_renew_decision>
+    guards: before 30 days of <endDate> and <isTerminated> is false
+    actions:
+        - if <both_renew_decision> is true：
+            - update <isRenewed> as true
+            - update <endDate> as <endDate> + <renewPeriod>
+        - else:
+            - next_state: terminated
+            - update <terminationDate> to current block timestamp
+            - update <isTerminated> to true
+
+
+on active:
+    event: breach_contract_notice
+    actor: <partyA.name>
+    input: <revenueShare>
+    actions:
+        - update <partyA.revenueShare> as <revenueShare>
+        - update <partyB.breach> is true
+        - update <isViolated> as true
+
+on active:
+    next_state: violated
+    event: breach_contract
+    actor: <partyA.name>
+    guards: <partyB.breach> is true
+    actions:
+        - record <violationDate>
+        - update <isViolated> as true
+        - transfer 30% of <partyA.revenueShare> to partyA
+
+
+on active:
+    event: revenue_share_calculation
+    input: <defaultTraffic>, <nonDefaultTraffic>
+    actions:
+        - if <defaultTraffic> < threshold:
+            - update <revenueShareDefault> to 5%
+            - update <revenueShareNonDefault> to 8%
+        - if <defaultTraffic> >= threshold:
+            - update <revenueShareDefault> to 10%
+            - update <revenueShareNonDefault> to 16%
+
+on active:
+    next_state: violated
+    event: misuse_information
+    actor: <partyA.name>
+    input: <commercialUse>
+    guards: <commercialUse> is true
+    actions:
+        - record <violationDate>
+        - update <violationDetails> to "Commercial use of Party B's information"
+
+on active:
+    next_state: violated
+    event: transfer_violation
+    actor: <partyA.name>
+    input: <thirdPartyTransfer>
+    guards: <thirdPartyTransfer> is true
+    actions:
+        - record <violationDate>
+        - update <violationDetails> to "Transfer of rights to third party"
+
+on terminated:
+    final: true
+
+on violated:
+    final: true

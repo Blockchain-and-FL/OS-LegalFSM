@@ -1,0 +1,89 @@
+contract initialization:
+    <partyA.name>: "HOVIONE INTER AG"
+    <partyB.name>: "INTERSECT ENT, Inc."
+    <partyA.signed>: false
+    <partyB.signed>: false
+    <executionDate>: "2020-01-20"
+    <effectivePeriod>: 5 * 365 days
+    <terminationNoticePeriod>: 60 days
+    <terminationNoticeDate>: null
+    <terminationDate>: null
+    <isTerminated>: false
+    <buyoutStatus>: false
+    <buyoutAmount>: 50000
+    <productInspectionStatus>: false
+    <nonConformityNoticeDate>: null
+    <nonConformityDetails>: ""
+
+on draft:
+    initial: true
+    next_state: active
+    actor: Either Party
+    event: sign_agreement
+    actions:
+        - update <partyA.signed> to true if current actor is <partyA.name>
+        - update <partyB.signed> to true if current actor is <partyB.name>
+        - if both <partyA.signed> and <partyB.signed>:
+            - update <endDate> as <executionDate> + <effectivePeriod>
+
+on active:
+    event: contract_renewal_check
+    actor: Either Party
+    guards: after <endDate> and <isTerminated> is false
+    actions:
+        - update <isRenewed> as true
+        - update <endDate> as <endDate> + <renewPeriod>
+
+
+on active:
+    next_state: terminated
+    event: terminate_agreement
+    actor: Either Party
+    input: <buyoutStatus>, <buyoutAmount>
+    guards: <buyoutStatus> is true
+    actions:
+        - record <terminationDate>
+        - update <buyoutAmount>
+        - transfer <buyoutAmount> to another party
+        - update <isTerminated> as true
+
+on active:
+    event: non_conforming_product_found
+    actor: partyB
+    input: <productInspectionStatus>
+    guards: <productInspectionStatus> is true
+    actions:
+        - record <nonConformityFoundDate>
+        - update <nonConformityDetails> to "Product doesn't meet specifications"
+
+on active:
+    event: non_conforming_product_noticed
+    actor: partyB
+    guards: <nonConformityFoundDate> is not null and within 30 days after <nonConformityFoundDate>
+    actions:
+        - record <nonConformityNoticeDate>
+
+on active:
+    event: no_objection_from_counterparty
+    actor: partyA
+    guards: after 20 days of <nonConformityNoticeDate>
+    actions:
+        - update <productReturnStatus> as true
+
+on active:
+    event: notify_termination
+    actor: Either Party
+    guards: before <terminationNoticePeriod> of <endDate>
+    actions: record <terminationNoticeDate>
+
+on active:
+    next_state: terminated
+    event: terminate_agreement
+    guards: before <endDate> and <terminationNoticeDate> is not null
+    actions:
+        - record <terminationDate>
+        - update <isTerminated> as true
+
+
+on terminated:
+    final: true

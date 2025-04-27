@@ -1,0 +1,152 @@
+contract initialization:
+    <supplier.name>: "Cremer Oleo GmbH & Co KG"
+    <buyer.name>: "Ultragenyx Pharmaceutical Inc."
+    <supplier.signed>: false
+    <buyer.signed>: false
+    <executionDate>: "2012-11-19"
+    <initialTerm>: 3 * 365 days
+    <renewalTerm>: 2 * 365 days
+    <terminationNoticePeriod>: 90 days
+    <terminationNoticeDate>: null
+    <terminationDate>: null
+    <isTerminated>: false
+    <isRenewed>: false
+    <deliveryNoticePeriod>: 5 days
+    <currentPrice>: null
+    <nextPriceNegotiationDate>: null
+    <priceIncreaseLimit>: 10%
+    <exclusiveSupply>: true
+    <exclusivePurchase>: true
+    <governingLaw>: "Federal Republic of Germany"
+
+on draft:
+    initial: true
+    next_state: active
+    actor: Either Party
+    event: sign_agreement
+    actions:
+        - update <supplier.signed> to true if current actor is <supplier.name>
+        - update <buyer.signed> to true if current actor is <buyer.name>
+        - if both <supplier.signed> and <buyer.signed>:
+            - record <executionDate>
+            - update <contractEndDate> as <executionDate> + <initialTerm>
+            - initialize <currentPrice> with first negotiated price using parameter value
+            - initialize <deliveryNoticePeriod> with parameter value
+            - update <nextPriceNegotiationDate> as <executionDate> + 365 days
+
+on active:
+    event: contract_renewal_check
+    guards: after <contractEndDate> and <isTerminated> is false
+    actions:
+        - update <isRenewed> as true
+        - update <contractEndDate> as <contractEndDate> + <renewalTerm>
+
+on active:
+    event: notify_termination
+    actor: Either Party
+    guards: before <terminationNoticePeriod> of <contractEndDate>
+    actions: record <terminationNoticeDate>
+
+on active:
+    next_state: terminated
+    event: terminate_agreement
+    guards: before <contractEndDate> and <terminationNoticeDate> is not null
+    actions:
+        - record <terminationDate>
+        - update <isTerminated> as true
+
+on active:
+    event: adjust_pricing
+    actor: Either Party
+    input: <newPrice>
+    guards:
+        - after <nextPriceNegotiationDate>
+        - the increase rate of <newPrice> towards last year price does not exceed <priceIncreaseLimit>
+    actions:
+        - update <nextPriceNegotiationDate> as <nextPriceNegotiationDate> + 365 days
+
+
+on active:
+    event: initiate_delivery
+    actor: <partyA.name>
+    input: <shipmentDetails>
+    guards: <deliveryPhase> is "not_initiated"
+    actions:
+        - update <deliveryPhase> as "in_transit"
+        - record <shipmentDetails>
+
+on active:
+    event: confirm_delivery
+    actor: <partyB.name>
+    input: <deliveryConfirmation>
+    guards: <deliveryPhase> is "in_transit" and <deliveryConfirmation> is true
+    actions:
+        - update <deliveryPhase> as "delivered"
+        - record <deliveryDate>
+
+on active:
+    event: product_quality_check
+    actor: <partyB.name>
+    input: <qualityTestResult>
+    guards: <deliveryPhase> is "delivered" and within <deliveryNoticePeriod> of <deliveryDate>
+    actions:
+        - if <qualityTestResult> is false:
+            - update <deliveryPhase> as "rejected"
+        - else:
+            - update <deliveryPhase> as "accepted"
+
+on active:
+    event: reject_product
+    actor: <partyB.name>
+    input: <rejectionReason>
+    guards: <deliveryPhase> is "rejected" and <rejectionReason> is valid
+    actions:
+        - record <rejectionDate>
+        - update <isRejected> as true
+        - notify <partyA.name> with written notice
+
+on active:
+    event: process_refund
+    actor: <partyA.name>
+    guards: <isRejected> is true
+    actions:
+        - update <refundProcessed> as true
+        - update <deliveryPhase> as "resolved"
+
+on active:
+    event: finalize_acceptance
+    actor: <partyB.name>
+    guards: <deliveryPhase> is "accepted"
+    actions:
+        - update <deliveryPhase> as "finalized"
+
+
+on active:
+    next_state: violated
+    event: breach_exclusivity
+    actor: Either Party
+    input: <breachDetected>
+    guards: <breachDetected> is true
+    actions:
+        - record breach details
+        - record <violationDate>
+
+on active:
+    next_state: disputed
+    event: liability_claim
+    actor: Either Party
+    input: <damageType>, <damage>
+    guards:
+        - <damageType> is not indirect loss, loss of profit, goodwill, etc.
+    actions:
+        - update <liabilityStatus> as true
+        - calculate damages by updating <damage>
+
+on terminated:
+    final: true
+
+on disputed:
+    final: true
+
+on violated:
+    final: true

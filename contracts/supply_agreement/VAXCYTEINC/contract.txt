@@ -1,0 +1,93 @@
+SUPPLY AGREEMENT
+
+This SUPPLY AGREEMENT ("Agreement") is entered into as of May 29, 2018 ("Effective Date"), by and between Sutro Biopharma, Inc. ("Sutro"), a corporation having its principal place of business at [Insert Address], and SutroVax, Inc. ("SutroVax"), a corporation having its principal place of business at [Insert Address]. Sutro and SutroVax may be referred to individually as a "Party" and collectively as the "Parties."
+
+RECITALS
+
+WHEREAS, Sutro is engaged in the development and manufacturing of certain biological extracts and other products;
+
+WHEREAS, SutroVax desires to purchase, and Sutro agrees to supply, such products under the terms and conditions of this Agreement;
+
+NOW, THEREFORE, in consideration of the mutual promises and covenants set forth herein, the Parties agree as follows:
+
+ARTICLE 1: DEFINITIONS
+
+1.1 "Products" shall mean the biological extracts and reagents specified in Schedule 1 to this Agreement.
+
+1.2 "Alternate Supplier" shall mean a third party authorized by Sutro pursuant to Section 2.15 to manufacture and supply Products to SutroVax.
+
+1.3 "Phase 3/Commercial Supply Agreement" shall mean the agreement to be entered into by the Parties for the commercial supply of Products.
+
+1.4 "Term" shall mean the period beginning on the Effective Date and continuing until the later of (a) July 31, 2021, or (b) the date the Parties enter into the Phase 3/Commercial Supply Agreement, unless terminated earlier in accordance with Section 10.2.
+
+ARTICLE 2: SUPPLY TERMS
+
+2.1 Purchase Obligations: SutroVax agrees to purchase all of its requirements for Products exclusively from Sutro, except as permitted under Section 2.15 or Sections 3.1(d) and 3.1(e) of the License Agreement.
+
+2.2 Alternate Supplier Rights: Upon qualification of an Alternate Supplier, SutroVax shall have the first right to obtain Products manufactured by such Alternate Supplier, subject to the terms of the Transfer Addendum.
+
+2.3 Manufacturing Capacity: Sutro shall allocate sufficient manufacturing capacity to meet SutroVax’s demonstrated needs, with minimum monthly allocations specified in Schedule 1.
+
+2.4 Termination for Breach: Manufacturing of Products by SutroVax or an unauthorized third party in violation of this Agreement shall constitute a material breach.
+
+ARTICLE 3: TERM AND TERMINATION
+
+3.1 Termination Events: This Agreement may be terminated as follows:
+
+(a) By mutual written consent of the Parties;
+
+(b) By either Party for a material breach by the other Party, if such breach is not cured within [***] days after written notice;
+
+(c) By SutroVax upon [***] days' written notice to Sutro, for any reason.
+
+3.2 Effect of Termination:
+
+(a) Upon termination, except as otherwise provided in this Agreement, the Agreement shall have no further force or effect.
+
+(b) If SutroVax terminates under Section 3.1(c), SutroVax shall reimburse Sutro for supplies and materials purchased specifically for unfulfilled orders, provided SutroVax receives and takes ownership of such supplies.
+
+ARTICLE 4: INSPECTIONS AND AUDITS
+
+4.1 Access to Facilities: Sutro shall provide SutroVax with reasonable access to its facilities and records for inspection, audit, and verification purposes, upon reasonable notice and during normal business hours.
+
+4.2 Subcontractor Audits: Sutro agrees to provide audit reports of its subcontractors’ facilities upon request and to incorporate corrective action plans as necessary.
+
+4.3 Regulatory Compliance: Sutro shall ensure that all manufacturing activities comply with applicable laws and regulatory requirements.
+
+ARTICLE 5: LIMITATIONS OF LIABILITY
+
+5.1 Exclusions: Except for breaches of confidentiality or third-party penalties, neither Party shall be liable for indirect, incidental, or consequential damages.
+
+5.2 Liability Cap: Each Party’s total liability under this Agreement shall not exceed [***].
+
+ARTICLE 6: GENERAL PROVISIONS
+
+6.1 Governing Law: This Agreement shall be governed by the laws of the State of California, without regard to its conflict of laws rules.
+
+6.2 Assignment: Neither Party may assign this Agreement without the prior written consent of the other Party, except in cases of a merger or sale of substantially all of a Party’s assets.
+
+6.3 Insurance: Each Party shall maintain adequate insurance coverage, including product liability insurance, and provide evidence of such insurance upon request.
+
+6.4 Force Majeure: Neither Party shall be liable for delays or failures in performance due to causes beyond its reasonable control.
+
+IN WITNESS WHEREOF, the Parties have executed this Supply Agreement as of the Effective Date.
+
+Sutro Biopharma, Inc.
+
+By: ___________________________
+
+Name: _________________________
+
+Title: _________________________
+
+Date: _________________________
+
+SutroVax, Inc.
+
+By: ___________________________
+
+Name: _________________________
+
+Title: _________________________
+
+Date: _________________________

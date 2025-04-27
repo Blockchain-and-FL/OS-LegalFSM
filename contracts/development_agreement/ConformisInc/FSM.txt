@@ -1,0 +1,93 @@
+contract initialization:
+    <partyA.name>: "Howmedica Osteonics Corp."
+    <partyB.name>: "Conformis, Inc."
+    <partyA.signed>: false
+    <partyB.signed>: false
+    <executionDate>: "2019-09-30"
+    <endDate>: null
+    <milestones>: ["Milestone #1", "Milestone #2", "Milestone #3"]
+    <milestoneCompletion>: [false, false, false]
+    <jointIPOwnership>: false
+    <backgroundIPTransfer>: false
+    <terminationNoticePeriod>: 30 days
+    <terminationNoticeDate>: null
+    <terminationDate>: null
+    <isTerminated>: false
+    <confidentialityBreach>: false
+    <representationsValid>: true
+    <warrantyValid>: true
+    <violateDate>: null
+
+
+
+on draft:
+    initial: true
+    next_state: active
+    actor: Either Party
+    event: sign_agreement
+    actions:
+        - update <partyA.signed> to true if current actor is <partyA.name>
+        - update <partyB.signed> to true if current actor is <partyB.name>
+        - if both <partyA.signed> and <partyB.signed>:
+            - update <executionDate> to current block timestamp
+            - set all <milestoneCompletion> values to false
+
+on active:
+    event: complete_milestone
+    actor: Either Party
+    input: <milestoneIndex>
+    guards: <milestoneIndex> is valid and <milestoneCompletion[milestoneIndex]> is false
+    actions:
+        - update <milestoneCompletion[milestoneIndex]> to true
+
+on active:
+    event: notify_termination
+    actor: Either Party
+    guards: <isTerminated> is false
+    actions:
+        - update <terminationNoticeDate> to current block timestamp
+
+
+on active:
+    next_state: terminated
+    event: terminate_agreement
+    guards: <terminationNoticeDate> is not null
+    actions:
+        - update <terminationDate> to current block timestamp
+        - update <isTerminated> to true
+
+on active:
+    event: assign_background_ip
+    actor: <partyB.name>
+    guards: all milestones completed
+    actions:
+        - update <backgroundIPTransfer> to true
+        - update <jointIPOwnership> to true
+
+on active:
+    next_state: violated
+    event: confidential_breach
+    actor: Either Party
+    input: <breach1>
+    guards: <breach1> is true
+    actions:
+        - update <confidentialityBreach> to true
+        - record <violateDate>
+
+
+on active:
+    next_state: violated
+    event: breach_of_warranty
+    actor: Either Party
+    input: <representationsValid>,<warrantyValid>
+    guards: <representationsValid> is false or <warrantyValid> is false
+    actions:
+        - update <representationsValid> to false
+        - update <warrantyValid> to false
+        - record <violateDate>
+
+on violated:
+    final: true
+
+on terminated:
+    final: true

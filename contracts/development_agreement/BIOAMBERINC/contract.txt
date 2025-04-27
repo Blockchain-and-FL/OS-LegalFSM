@@ -1,0 +1,34 @@
+Commencement and Duration of Agreement
+The Development Agreement will commence on the Effective Date (April 15, 2010) and will continue for four (4) years unless earlier terminated pursuant to Section 10.2 or extended by mutual written consent.
+
+Governing Law
+This Agreement shall be governed by and construed in accordance with the laws of the State of Minnesota, United States of America, disregarding its conflicts of law rules.
+
+Development Restrictions
+Bioamber is permitted to evaluate other biocatalysts but shall not undertake the development of such biocatalysts. This restriction applies to any succinic acid biocatalyst other than E. coli, whether developed in-house, licensed-in, or under development at a third-party lab funded by Bioamber.
+
+Licenses
+
+Bioamber grants Cargill an exclusive, worldwide, royalty-free license to Bioamber Improvements for use outside the Field during the term of this Agreement.
+Cargill grants Bioamber an exclusive, royalty-free license to Cargill and Joint Improvements for use within the Field during the term of this Agreement, with the right for Cargill to use such improvements in the succinic acid production field.
+Patent Filing and Maintenance
+Cargill shall have the first option to prepare, file, prosecute, and maintain patents for Bioamber and Joint Improvements.
+
+Assignment and Termination
+Neither party may assign this Agreement or its obligations without the written consent of the other party.
+
+Milestone Payment
+In the event Milestone 3 is achieved, Cargill will provide up to [***] to assist in transferring the Modified CB1 technology to Bioamber for scale-up.
+
+Intellectual Property Ownership
+If ownership of any Improvement is unclear, it shall be designated as "Joint Improvements".
+
+Licensing for Research and Commercial Use
+
+Bioamber may obtain a Research License to Cargill's patents, toolkit, and improvements if Cargill fails to meet a milestone or terminates the Agreement.
+Cargill will grant Bioamber a commercial license to use Cargill and Joint Improvements.
+Audit Rights
+Bioamber has the right to audit Cargill's time sheets and other records once per year, with audits performed by an independent third party agreed upon by both parties.
+
+Waiver of Liability
+Both parties waive claims for consequential, punitive, incidental, or special losses, unless caused by gross negligence or willful misconduct.

@@ -1,0 +1,177 @@
+一、合约主体与生效条件
+中文逻辑
+
+签约方：
+
+许可方：SYSTEMS APPLICATIONS PRODUCTS (AFRICA) (PTY) LIMITED ("SAP AFRICA")
+
+被许可方：TELKOM SOUTH AFRICA LIMITED ("TELKOM")
+
+生效日期：
+
+自双方签署协议的最后一方签字之日起生效（"Effective Date"），初始有效期为无限期，除非根据条款6.2终止。
+
+对应英文条款
+
+"Subject to the provisions of this AGREEMENT... SAP AFRICA grants, and TELKOM accepts a non-exclusive, non-transferable licence... enduring in perpetuity unless terminated as provided for elsewhere in this AGREEMENT."
+
+二、许可范围与限制
+中文逻辑
+
+许可内容：
+
+TELKOM获得非独占、不可转让的许可，可在非洲境内指定地点（Designated Site）使用SAP的软件（SOFTWARE）、文档（DOCUMENTATION）及专有信息（PROPRIETARY INFORMATION）。
+
+限制：
+
+禁止复制或向第三方披露源代码（Source Code），除非代理机构协助维护且不从事竞争性软件开发。
+
+测试和备份用途的软件副本不得超过1份，且硬件类型需与主站点一致。
+
+对应英文条款
+
+"TELKOM shall not copy the source code, nor disclose it to any third party except agents... no such agent is in the business of marketing or developing SOFTWARE competitive with the SOFTWARE."
+"TELKOM is licensed to install... no more than 1 (one) copy of the SOFTWARE on the DESIGNATED UNIT utilised for testing and backup purposes."
+
+三、费用与收入分成
+中文逻辑
+
+收入分成比例：
+
+TELKOM需支付SAP AFRICA其软件商业化收入的10%（Revenue Share Fee）。
+
+调整条件：若TELKOM通过软件处理的采购支出占比达到60%-79%，分成比例降至9%；若≥80%，降至8%。
+
+计算规则：
+
+总收入包含：市场接入费、订阅费、增值服务收入等。
+
+排除项：增值税、第三方版权费、非软件相关收入等。
+
+对应英文条款
+
+"The revenue share that TELKOM shall pay to SAP AFRICA shall be 10%... should the percentage of TELKOM'S procurement expenditure... equal those percentage ranges stipulated below, then the REVENUE SHARE PERCENTAGE shall be decreased."
+
+四、维护服务与终止条款
+中文逻辑
+
+维护服务终止：
+
+TELKOM可提前3个月书面通知终止维护服务。
+
+协议终止条件：
+
+TELKOM可提前30天书面通知终止协议，但需结清所有到期费用。
+
+违约、破产或停业时协议自动终止。
+
+对应英文条款
+
+"The Maintenance Services may be terminated by TELKOM... upon 3 months prior written notice."
+"This AGREEMENT... shall terminate... 30 days after TELKOM gives SAP AFRICA written notice of TELKOM's wish to terminate."
+
+五、知识产权与源代码管理
+中文逻辑
+
+源代码托管：
+
+SAP需在2001年6月30日前将源代码存入德国Volksbank Wiesloch的第三方托管账户（Escrow Agent）。
+
+TELKOM仅在SAP违约或停业时有权访问源代码，且仅限维护用途。
+
+联合开发成果：
+
+双方共同开发的软件扩展或修改归双方共有，禁止单独授权第三方。
+
+对应英文条款
+
+"SAP Africa warrants that the entire source code... shall be deposited into an escrow account... TELKOM shall have a non-exclusive, non-transferable LICENCE to USE the Source Code solely for its own use in order to support and maintain the SOFTWARE."
+
+六、责任限制与保险
+中文逻辑
+
+责任上限：
+
+SAP AFRICA的责任上限为TELKOM已支付的许可费总额。
+
+双方均不对间接损失（如利润损失）负责，除非因故意违约导致。
+
+保险要求：
+
+SAP AFRICA需投保机动车责任险、职业责任险及工伤保险。
+
+对应英文条款
+
+"SAP AFRICA'S liability... shall be limited to the aggregate of all License Fees paid by TELKOM... up until the date when such damages are determined."
+"SAP AFRICA will provide and maintain insurance to cover its liability... under this AGREEMENT."
+
+七、管辖法律与争议解决
+中文逻辑
+
+协议受南非共和国法律管辖，争议在南非解决。
+
+对应英文条款
+
+"This AGREEMENT shall be governed by and construed under the Laws of the Republic of South Africa."
+
+八、其他关键条款
+优先权：
+
+TELKOM对软件扩展的授权需优先提供给SAP AFRICA。
+
+转让限制：
+
+未经对方书面同意，任何一方不得转让协议权利或义务，但可转让给关联公司。
+
+完整英文条款示例
+1. Termination Clause
+
+"This AGREEMENT and the licence granted hereunder shall terminate should any of the following events occur: 6.2.1. 30 days after TELKOM gives SAP AFRICA written notice of TELKOM's wish to terminate this AGREEMENT for any reason..."
+
+2. Revenue Share Calculation
+
+"For the purposes of calculating the REVENUE SHARE FEE... 'total gross revenue' shall exclude VAT... and shall include all charges and fees for accessing the Marketplace..."
+
+合同主体
+甲方：Systems Applications Products (Africa) (Pty) Limited（简称“SAP Africa”）
+乙方：Telkom South Africa Limited（简称“Telkom”）
+合同生效日期
+生效日期：2001年3月31日
+合同主要内容
+许可与维护协议：
+许可内容：SAP Africa授予Telkom非独占、不可转让的许可，使用软件、文档及其他SAP Africa专有信息。
+许可范围：仅限于在指定的指定地点（Designated Site）内使用，且仅限于非洲地区（Territory）。
+许可期限：自生效日期起，永久有效，除非根据合同其他条款终止。
+许可生效条件：
+生效时间：双方签署协议后立即生效。
+终止条件：
+Telkom提前30天书面通知SAP Africa，可终止协议，但需支付所有应付的许可和维护费用。
+维护服务可由Telkom提前3个月书面通知终止。
+法律适用：
+适用法律：南非共和国法律。
+源代码使用限制：
+Telkom不得复制源代码，也不得向第三方披露，除非是协助维护软件的代理人，且该代理人不得从事与软件竞争的业务。
+终止条件：
+协议终止：如发生以下任一事件，协议及许可将终止：
+Telkom提前30天书面通知SAP Africa终止协议。
+维护服务可由Telkom提前3个月书面通知终止。
+优先购买权：
+Telkom授予SAP Africa对任何Telkom扩展或修改的优先购买权，且不得以低于SAP Africa最初报价的条件将权利转让给第三方。
+权利转让限制：
+未经对方书面同意，任何一方不得转让或委托其在本协议中的权利和义务，但可将协议整体转让给其子公司或控股公司。
+收入分成：
+Telkom需支付给SAP Africa的收入分成比例为10%。
+收入分成的计算方式：
+排除增值税、政府税收、正式给予的商业第三方的信用额度、向第三方支付的特许权使用费等。
+包括商业第三方支付给Telkom的费用，如访问市场、增值服务、软件使用费等。
+特殊情况：如Telkom的直接和间接采购支出通过软件进行的比例达到一定范围，收入分成比例将相应降低。
+软件安装限制：
+Telkom可在指定地点安装不超过1份软件副本，用于测试和备份目的。
+软件扩展与修改：
+如SAP Africa与Telkom共同开发并共同资助软件的扩展或修改，则这些扩展或修改将为双方共有。
+责任限制：
+SAP Africa、SAP AG及其许可方对Telkom未经授权使用软件、文档、第三方数据库及SAP Africa专有信息所引起的任何索赔、责任和成本不承担责任。
+SAP Africa的责任限制为Telkom支付的许可费用总额。
+任何一方对另一方因违约而遭受的间接损失或损害不承担责任，除非是由于违约方的故意行为或疏忽。
+保险：
+SAP Africa需提供并维护保险，以覆盖其在本协议中的责任和义务。
