@@ -53,7 +53,7 @@ contract Agreement {
     }
 
 
-    function safeTransfer(address payable _to, uint256 _amount) internal {
+    function transferTo(address payable _to, uint256 _amount) internal {
         (bool success, ) = _to.call{value: _amount}("");
         require(success, "Transfer failed.");
     }
@@ -144,7 +144,7 @@ contract Agreement {
         require(msg.sender == partyA, "Unauthorized party.");
          if (netSalesQuarterly > baselineSales) {
             serviceFee = netSalesQuarterly - baselineSales; // Example calculation. Replace with your actual logic.
-            safeTransfer(partyB, serviceFee);
+            transferTo(partyB, serviceFee);
         }
         emit check_service_fee();
     }

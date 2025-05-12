@@ -13,6 +13,7 @@ contract Agreement {
     uint public executionDate;
     uint public effectivePeriod;
     uint public endDate;
+    uint public endDate;
     bool public isRenewed;
     uint public renewPeriod;
     uint public terminationNoticePeriod;
@@ -103,8 +104,8 @@ contract Agreement {
         // ...
         uint amountA = revenueShareForA * revenue;
         uint amountB = revenueShareForB * revenue;
-        safeTransfer(payable(partyA), amountA);
-        safeTransfer(payable(partyB), amountB);
+        transferTo(payable(partyA), amountA);
+        transferTo(payable(partyB), amountB);
         emit revenue_distribution();
     }
 
@@ -133,7 +134,7 @@ contract Agreement {
         emit audit_request();
     }
 
-    function safeTransfer(address payable recipient, uint amount) internal {
+    function transferTo(address payable recipient, uint amount) internal {
         // implement safe transfer logic
     }
 }

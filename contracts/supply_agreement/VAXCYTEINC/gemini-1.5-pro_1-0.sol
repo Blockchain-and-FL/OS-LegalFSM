@@ -59,7 +59,7 @@ contract SupplyChainContract {
     }
 
 
-    function safeTransfer(address payable _to, uint256 _amount) internal {
+    function transferTo(address payable _to, uint256 _amount) internal {
         (bool success, ) = _to.call{value: _amount}("");
         require(success, "Transfer failed.");
     }
@@ -173,7 +173,7 @@ contract SupplyChainContract {
         require(msg.sender == partyB, "Unauthorized party.");
         require(compensationAmount != 0, "No compensation amount set.");
 
-        safeTransfer(payable(partyA), compensationAmount);
+        transferTo(payable(partyA), compensationAmount);
         compensationAmount = 0;
          emit late_product_supply(compensationAmount,"paid");
     }

@@ -141,7 +141,7 @@ contract LicenseAgreement {
 
         violationDetails = "Audit discrepancies over 5%";
         violationDate = block.timestamp;
-         safeTransfer(payable(auditor), auditFee); // Assuming auditor's address is set
+         transferTo(payable(auditor), auditFee); // Assuming auditor's address is set
         emit audit_records();
     }
 
@@ -170,8 +170,8 @@ contract LicenseAgreement {
         require(msg.sender == partyA.wallet, "Unauthorized party.");
 
         salePercentages = _salePercentages;
-        safeTransfer(partyA.wallet, _salesRoyalty * salePercentages[0] / 10000);  // Divide by basis points
-        safeTransfer(partyB.wallet, _salesRoyalty * salePercentages[1] / 10000);  // Divide by basis points
+        transferTo(partyA.wallet, _salesRoyalty * salePercentages[0] / 10000);  // Divide by basis points
+        transferTo(partyB.wallet, _salesRoyalty * salePercentages[1] / 10000);  // Divide by basis points
         emit post_termination_royalty();
 
     }
@@ -192,7 +192,7 @@ contract LicenseAgreement {
 
 
 
- function safeTransfer(address payable _to, uint256 _amount) internal {   // Internal helper function for safe transfers
+ function transferTo(address payable _to, uint256 _amount) internal {   // Internal helper function for safe transfers
         (bool success, ) = _to.call{value: _amount}("");
         require(success, "Transfer failed.");
     }

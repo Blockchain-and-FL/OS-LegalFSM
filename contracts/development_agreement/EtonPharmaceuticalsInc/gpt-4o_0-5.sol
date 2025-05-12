@@ -111,7 +111,7 @@ contract PharmaceuticalContract {
         require(salesAmount > netSalesRoyaltyFloor, "Sales amount below royalty floor.");
         require(block.timestamp <= nextCalculationDate, "Calculation date passed.");
         royalty = (salesAmount * royaltyRate) / 100;
-        safeTransfer(partyB.wallet, royalty);
+        transferTo(partyB.wallet, royalty);
         nextCalculationDate = block.timestamp + calculationInterval;
         emit PeriodicCalculateRoyalty(salesAmount, royalty);
     }
@@ -155,7 +155,7 @@ contract PharmaceuticalContract {
         emit StateTransition(State.Terminated, State.Violated);
     }
 
-    function safeTransfer(address payable recipient, uint256 amount) internal {
+    function transferTo(address payable recipient, uint256 amount) internal {
         require(address(this).balance >= amount, "Insufficient balance for transfer.");
         (bool success, ) = recipient.call{value: amount}("");
         require(success, "Transfer failed.");

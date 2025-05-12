@@ -121,7 +121,7 @@ contract LicenseAgreement {
         require(currentState == State.active, "Invalid state transition.");
         require(msg.sender == licenseeWallet, "Unauthorized party.");
         uint royalty = calculateRoyalty(annualNetSales);
-        safeTransfer(payable(licensorWallet), royalty);
+        transferTo(payable(licensorWallet), royalty);
         emit pay_royalty();
     }
 
@@ -208,7 +208,7 @@ contract LicenseAgreement {
         // Implement royalty calculation logic based on royaltyRates
     }
 
-    function safeTransfer(address payable recipient, uint amount) internal {
+    function transferTo(address payable recipient, uint amount) internal {
         // Implement safe transfer logic
     }
 

@@ -57,7 +57,7 @@ contract Agreement {
     event make_payment();
 
 
-    function safeTransfer(address payable _to, uint256 _amount) internal {
+    function transferTo(address payable _to, uint256 _amount) internal {
         (bool success, ) = _to.call{value: _amount}("");
         require(success, "Transfer failed.");
 
@@ -97,7 +97,7 @@ contract Agreement {
         }
 
         uint256 revenueShareFee = (totalGrossRevenue * revenueSharePercentage) / 100;
-        safeTransfer(payable(partyA.wallet), revenueShareFee);
+        transferTo(payable(partyA.wallet), revenueShareFee);
 
         emit calculate_revenue_share();
     }

@@ -65,7 +65,7 @@ contract LicensingAgreement {
     }
 
 
-    function safeTransfer(address payable _to, uint256 _amount) internal {
+    function transferTo(address payable _to, uint256 _amount) internal {
         (bool success, ) = _to.call{value: _amount}("");
         require(success, "Transfer failed.");
     }
@@ -139,7 +139,7 @@ contract LicensingAgreement {
         salesAmount = _salesAmount; // Update sales amount.
 
         royalty = (salesAmount * royaltyRate) / 10000;
-        safeTransfer(partyB.wallet, royalty);
+        transferTo(partyB.wallet, royalty);
         nextCalculationDate = block.timestamp + calculationInterval;
 
         emit periodic_calculate_royalty();

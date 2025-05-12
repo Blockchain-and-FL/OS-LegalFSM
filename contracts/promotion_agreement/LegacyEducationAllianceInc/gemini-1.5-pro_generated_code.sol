@@ -64,7 +64,7 @@ contract LicensingAgreement {
     }
 
 
-    function safeTransfer(address payable _to, uint256 _amount) internal {
+    function transferTo(address payable _to, uint256 _amount) internal {
         (bool success, ) = _to.call{value: _amount}("");
         require(success, "Transfer failed.");
     }
@@ -145,7 +145,7 @@ contract LicensingAgreement {
 
 
         if (monthlyFee > monthlyRoyaltyFee  && monthlyFee > salesRoyaltyFee && monthlyFee > minimumRoyaltyFee) {
-           safeTransfer(partyA.wallet, feeToPay);
+           transferTo(partyA.wallet, feeToPay);
         }
 
 
@@ -202,7 +202,7 @@ contract LicensingAgreement {
         require(IPLicenseOffered && block.timestamp <= IPDate + 90 days, "IP License not offered or time expired.");
 
 
-        safeTransfer(partyB.wallet, developmentCost);
+        transferTo(partyB.wallet, developmentCost);
 
 
         emit use_intellectual_property();

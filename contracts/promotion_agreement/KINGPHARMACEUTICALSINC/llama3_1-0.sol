@@ -136,7 +136,7 @@ contract Agreement {
         require(auditErrors, "No audit errors.");
         violationDetails = "Audit discrepancies over 5%";
         violationDate = block.timestamp;
-        safeTransfer(payable(auditor), auditFee);
+        transferTo(payable(auditor), auditFee);
         emit AuditRecords(auditFee);
     }
 
@@ -163,8 +163,8 @@ contract Agreement {
         salePercentages = salePercentages;
         uint royaltyA = salesRoyalty * salePercentages[0] / 100;
         uint royaltyB = salesRoyalty * salePercentages[1] / 100;
-        safeTransfer(payable(partyA), royaltyA);
-        safeTransfer(payable(partyB), royaltyB);
+        transferTo(payable(partyA), royaltyA);
+        transferTo(payable(partyB), royaltyB);
         emit PostTerminationRoyalty(salesRoyalty, salePercentages);
     }
 

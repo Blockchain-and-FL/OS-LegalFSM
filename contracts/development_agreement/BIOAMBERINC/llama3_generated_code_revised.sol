@@ -146,7 +146,7 @@ contract BioamberCargillAgreement {
         require(msg.sender == partyB, "Unauthorized party.");
         require(milestone3Achieved, "Milestone 3 not achieved");
         milestone3PaymentStatus = true;
-        safeTransfer(payable(partyA), fund3);
+        transferTo(payable(partyA), fund3);
         emit milestone_payment();
     }
 
@@ -174,7 +174,7 @@ contract BioamberCargillAgreement {
         emit audit_right();
     }
 
-    function safeTransfer(address payable recipient, uint amount) internal {
+    function transferTo(address payable recipient, uint amount) internal {
         (bool success, ) = recipient.call{ value: amount }("");
         require(success, "Transfer failed");
     }

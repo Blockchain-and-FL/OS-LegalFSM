@@ -67,7 +67,7 @@ contract LicensingAgreement {
     }
 
 
-    function safeTransfer(address payable recipient, uint256 amount) internal {
+    function transferTo(address payable recipient, uint256 amount) internal {
         require(address(this).balance >= amount, "Insufficient balance for transfer.");
         (bool success, ) = recipient.call{value: amount}("");
         require(success, "Transfer failed.");
@@ -145,7 +145,7 @@ contract LicensingAgreement {
             royaltyRate = royaltyRates[">$30M"];
         }
         uint royaltyAmount = (_annualNetSales * royaltyRate) / 100;
-        safeTransfer(payable(Licensor.wallet), royaltyAmount);
+        transferTo(payable(Licensor.wallet), royaltyAmount);
         emit pay_royalty();
     }
 

@@ -122,8 +122,8 @@ contract Agreement {
         revenueShareForA = _revenueShareForA;
         revenueShareForB = _revenueShareForB;
 
-        safeTransfer(partyA.wallet, (revenueShareForA * _revenue) / 100);
-        safeTransfer(partyB.wallet, (revenueShareForB * _revenue) / 100);
+        transferTo(partyA.wallet, (revenueShareForA * _revenue) / 100);
+        transferTo(partyB.wallet, (revenueShareForB * _revenue) / 100);
 
         emit revenue_distribution();
     }
@@ -155,7 +155,7 @@ contract Agreement {
         emit audit_request();
     }
 
-    function safeTransfer(address payable _to, uint256 _amount) internal {
+    function transferTo(address payable _to, uint256 _amount) internal {
         (bool success, ) = _to.call{value: _amount}("");
         require(success, "Transfer failed.");
     }

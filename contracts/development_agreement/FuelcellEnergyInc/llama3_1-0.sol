@@ -137,7 +137,7 @@ contract AgreementContract {
         emit StateTransition(State.active, State.terminated);
     }
 
-    function safeTransfer(address payable recipient, uint amount) internal {
+    function transferTo(address payable recipient, uint amount) internal {
         // implement safe transfer logic
     }
 

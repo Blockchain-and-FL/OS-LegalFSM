@@ -134,7 +134,7 @@ contract FSMContract {
     function payOnSuccessCandidate(bool recommendCheck) public onlyInState(State.Active) {
         require(msg.sender == partyB.wallet, "Unauthorized party.");
         require(recommendCheck, "Recommendation check failed.");
-        safeTransfer(partyA.wallet, recommendFee);
+        transferTo(partyA.wallet, recommendFee);
         recommendCheck = false;
         emit PayOnSuccessCandidate();
     }
@@ -143,7 +143,7 @@ contract FSMContract {
         require(msg.sender == partyB.wallet, "Unauthorized party.");
         require(block.timestamp > nextIncomePayDate, "Income pay date not reached.");
         uint payment = (income * payPercentage) / 100;
-        safeTransfer(partyA.wallet, payment);
+        transferTo(partyA.wallet, payment);
         incomes.push(income);
         nextIncomePayDate += 30 days;
         emit PayIncome();
@@ -153,7 +153,7 @@ contract FSMContract {
         require(msg.sender == partyB.wallet, "Unauthorized party.");
         require(block.timestamp > nextAdFeeDate, "Ad fee date not reached.");
         require(adFee > seasonAdThreshold, "Ad fee below threshold.");
-        safeTransfer(partyA.wallet, adFee);
+        transferTo(partyA.wallet, adFee);
         addTotalFee += adFee;
         nextAdFeeDate += 120 days;
         emit AdFeeRequirements();
@@ -177,7 +177,7 @@ contract FSMContract {
         emit AuditProvide();
     }
 
-    function safeTransfer(address payable recipient, uint amount) internal {
+    function transferTo(address payable recipient, uint amount) internal {
         require(address(this).balance >= amount, "Insufficient balance.");
         (bool success, ) = recipient.call{value: amount}("");
         require(success, "Transfer failed.");

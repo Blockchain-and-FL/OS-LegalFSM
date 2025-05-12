@@ -127,7 +127,7 @@ contract Agreement {
             revenueShare = revenueShareSubsequent;
         }
         uint revenue = calculateRevenue(netProfits, revenueShare);
-        safeTransfer(payable(partyB), revenue);
+        transferTo(payable(partyB), revenue);
         emit product_installation_profit(netProfits);
     }
 
@@ -145,7 +145,7 @@ contract Agreement {
         require(msg.sender == partyA, "Unauthorized party.");
         require(partyAControlChangeOccurred, "Control change not occurred.");
         uint oneTimePayment = calculateOneTimePayment(last18monthsNetProfit, last30daysNetProfit);
-        safeTransfer(payable(partyB), oneTimePayment);
+        transferTo(payable(partyB), oneTimePayment);
         currentState = State.terminated;
         emit once_payment_on_change(last18monthsNetProfit, last30daysNetProfit);
         emit StateTransition(State.active, State.terminated);
@@ -209,7 +209,7 @@ contract Agreement {
         return a > b ? a : b;
     }
 
-    function safeTransfer(address payable recipient, uint amount) internal {
+    function transferTo(address payable recipient, uint amount) internal {
         (bool success, ) = recipient.call{ value: amount }("");
         require(success, "Transfer failed.");
     }

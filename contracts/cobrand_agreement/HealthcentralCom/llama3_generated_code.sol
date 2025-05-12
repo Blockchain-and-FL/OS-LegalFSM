@@ -113,8 +113,8 @@ contract Agreement {
         require(_revenue > revenueSharingThreshold, "Revenue sharing threshold not met.");
         uint extraRevenue = _revenue - revenueSharingThreshold;
         uint sharedRevenue = extraRevenue * revenueSharingRate / 100;
-        safeTransfer(payable(partyA), sharedRevenue / 2);
-        safeTransfer(payable(partyB), sharedRevenue / 2);
+        transferTo(payable(partyA), sharedRevenue / 2);
+        transferTo(payable(partyB), sharedRevenue / 2);
         emit share_revenue(_revenue);
     }
 
@@ -168,7 +168,7 @@ contract Agreement {
         emit perform_audit();
     }
 
-    function safeTransfer(address payable recipient, uint amount) internal {
+    function transferTo(address payable recipient, uint amount) internal {
         // Implement safe transfer logic
     }
 }

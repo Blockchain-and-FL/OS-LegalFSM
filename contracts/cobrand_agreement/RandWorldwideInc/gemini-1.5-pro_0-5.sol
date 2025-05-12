@@ -63,7 +63,7 @@ contract Agreement {
         partyB.wallet = _wallet;
     }
 
-    function safeTransfer(address payable _to, uint256 _amount) internal {
+    function transferTo(address payable _to, uint256 _amount) internal {
         (bool success, ) = _to.call{value: _amount}("");
         require(success, "Transfer failed.");
     }
@@ -125,8 +125,8 @@ contract Agreement {
 
         revenueShareForA = _revenueShareForA;
         revenueShareForB = _revenueShareForB;
-        safeTransfer(partyA.wallet, revenueShareForA * _revenue);
-        safeTransfer(partyB.wallet, revenueShareForB * _revenue);
+        transferTo(partyA.wallet, revenueShareForA * _revenue);
+        transferTo(partyB.wallet, revenueShareForB * _revenue);
         emit revenue_distribution();
     }
 

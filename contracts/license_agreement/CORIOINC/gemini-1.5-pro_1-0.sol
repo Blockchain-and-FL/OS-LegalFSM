@@ -95,7 +95,7 @@ contract ContractAgreement {
     }
 
 
-    function safeTransfer(address payable _to, uint256 _amount) internal {
+    function transferTo(address payable _to, uint256 _amount) internal {
         (bool success, ) = _to.call{value: _amount}("");
         require(success, "Transfer failed.");
     }
@@ -190,7 +190,7 @@ contract ContractAgreement {
         require(_annualFee > 0, "Annual fee must be greater than 0.");
 
 
-        safeTransfer(partyA, _annualFee);
+        transferTo(partyA, _annualFee);
         // Record payment (implementation specific to chosen storage method)
 
 
@@ -275,7 +275,7 @@ contract ContractAgreement {
         if (auditStatusIsCompleted) {
 
             if (_auditResult > auditThreshold) {
-                safeTransfer(payable(auditParty), auditFee);
+                transferTo(payable(auditParty), auditFee);
             }
              emit audit_check();
 

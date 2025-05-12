@@ -146,14 +146,14 @@ contract Agreement {
     function checkServiceInterruption(uint _serviceInterruptHour, uint _currentMonthFee, uint _penaltyFee) public inState(State.active) nonReentrant {
         require(msg.sender == partyB, "Unauthorized party");
         require(_serviceInterruptHour > 1 hours && _penaltyFee < _currentMonthFee, "Invalid service interruption");
-        safeTransfer(payable(partyA), _penaltyFee);
+        transferTo(payable(partyA), _penaltyFee);
         emit CheckServiceInterruption();
     }
 
     function enforceNonSolicitation(uint _salary, bool _nonSolicitationViolated) public inState(State.active) nonReentrant {
         require((block.timestamp <= endDate + nonSolicitationPeriod || block.timestamp <= terminationDate + nonSolicitationPeriod) && _nonSolicitationViolated, "Invalid non-solicitation enforcement");
         uint penalty = _salary * 2;
-        safeTransfer(payable(msg.sender == partyA ? partyB : partyA), penalty);
+        transferTo(payable(msg.sender == partyA ? partyB : partyA), penalty);
         emit EnforceNonSolicitation();
     }
 
@@ -164,7 +164,7 @@ contract Agreement {
         emit TransferOwnership();
     }
 
-    function safeTransfer(address payable _recipient, uint _amount) internal {
+    function transferTo(address payable _recipient, uint _amount) internal {
         (bool success, ) = _recipient.call{ value: _amount }("");
         require(success, "Transfer failed");
     }

@@ -142,7 +142,7 @@ contract Agreement {
         require(auditErrors, "No audit errors.");
         violationDetails = "Audit discrepancies over 5%";
         violationDate = block.timestamp;
-        safeTransfer(payable(auditor), auditFee);
+        transferTo(payable(auditor), auditFee);
         emit audit_records();
     }
 
@@ -167,8 +167,8 @@ contract Agreement {
         require(currentState == State.terminated, "Invalid state transition.");
         require(msg.sender == partyA, "Unauthorized party.");
         salePercentages = _salePercentages;
-        safeTransfer(payable(partyA), salesRoyalty * salePercentages[0]);
-        safeTransfer(payable(partyB), salesRoyalty * salePercentages[1]);
+        transferTo(payable(partyA), salesRoyalty * salePercentages[0]);
+        transferTo(payable(partyB), salesRoyalty * salePercentages[1]);
         emit post_termination_royalty();
     }
 
@@ -183,7 +183,7 @@ contract Agreement {
         emit StateTransition(State.terminated, State.violated);
     }
 
-    function safeTransfer(address payable recipient, uint amount) internal {
+    function transferTo(address payable recipient, uint amount) internal {
         (bool success, ) = recipient.call{ value: amount }("");
         require(success, "Transfer failed.");
     }

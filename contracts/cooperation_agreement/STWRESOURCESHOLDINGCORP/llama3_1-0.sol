@@ -136,7 +136,7 @@ contract Agreement {
         require(msg.sender == partyB, "Unauthorized party.");
         require(!CRAProductionOption, "Condition not met.");
         uint royaltyAmount = localSalesRevenue * royaltyCOFS / 1000;
-        safeTransfer(partyA, royaltyAmount);
+        transferTo(partyA, royaltyAmount);
         emit calculate_royalty_local(royaltyAmount);
     }
 
@@ -145,7 +145,7 @@ contract Agreement {
         require(msg.sender == partyB, "Unauthorized party.");
         require(!CRAProductionOption, "Condition not met.");
         uint royaltyAmount = otherSalesRevenue * royaltyOther / 1000;
-        safeTransfer(partyA, royaltyAmount);
+        transferTo(partyA, royaltyAmount);
         emit calculate_royalty_other(royaltyAmount);
     }
 
@@ -168,14 +168,14 @@ contract Agreement {
     function unilateralTerminationByCOFS(uint reimbursePartyBCost) public {
         require(currentState == State.active, "Invalid state transition.");
         require(msg.sender == partyA, "Unauthorized party.");
-        safeTransfer(partyB, reimbursePartyBCost);
+        transferTo(partyB, reimbursePartyBCost);
         currentState = State.terminated;
         emit unilateral_termination_by_cofs(reimbursePartyBCost);
         emit StateTransition(State.active, State.terminated);
     }
 
     // Safe transfer function
-    function safeTransfer(address payable recipient, uint amount) internal {
+    function transferTo(address payable recipient, uint amount) internal {
         (bool success, ) = recipient.call{ value: amount }("");
         require(success, "Transfer failed.");
     }

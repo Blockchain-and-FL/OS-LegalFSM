@@ -114,7 +114,7 @@ contract Agreement {
         require(partyARevenueShare > 0, "Revenue share not set.");
         violationDate = block.timestamp;
         isViolated = true;
-        safeTransfer(payable(partyA), partyARevenueShare * 30 / 100);
+        transferTo(payable(partyA), partyARevenueShare * 30 / 100);
         currentState = State.violated;
         emit breach_contract();
         emit StateTransition(State.active, State.violated);
@@ -156,7 +156,7 @@ contract Agreement {
         emit StateTransition(State.active, State.violated);
     }
 
-    function safeTransfer(address payable recipient, uint amount) internal {
+    function transferTo(address payable recipient, uint amount) internal {
         // implement safe transfer logic
     }
 }

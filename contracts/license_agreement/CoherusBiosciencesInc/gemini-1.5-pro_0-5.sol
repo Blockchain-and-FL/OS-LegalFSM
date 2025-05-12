@@ -94,7 +94,7 @@ contract Agreement {
 
 
     // Safe transfer function
-    function safeTransfer(address payable _to, uint256 _amount) internal {
+    function transferTo(address payable _to, uint256 _amount) internal {
         (bool success, ) = _to.call{value: _amount}("");
         require(success, "Transfer failed.");
     }
@@ -195,7 +195,7 @@ contract Agreement {
         } else {
             royalty = (saleAmount * royaltyRatePostSale) / 100;
         }
-        safeTransfer(payable(partyA.wallet), royalty);
+        transferTo(payable(partyA.wallet), royalty);
         emit pay_royalty();
     }
 
@@ -277,7 +277,7 @@ contract Agreement {
             }
 
         } else if (keccak256(bytes(inventoryDecision)) == keccak256(bytes("transfer"))) {
-            safeTransfer(payable(partyA.wallet), inventoryQuantity * costPrice);
+            transferTo(payable(partyA.wallet), inventoryQuantity * costPrice);
             inventoryStatus = "transferred";
         }
         emit handle_inventory();

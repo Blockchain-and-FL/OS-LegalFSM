@@ -129,7 +129,7 @@ contract LicensingAgreement {
         require(block.timestamp > executionDate + 6 * 30 days, "Royalty payment period not reached.");
 
         if (monthlyFee > monthlyRoyaltyFee && monthlyFee > salesRoyaltyFee && monthlyFee > minimumRoyaltyFee) {
-            safeTransfer(partyA.wallet, monthlyFee);
+            transferTo(partyA.wallet, monthlyFee);
         }
         royaltyPaymentHistory.push(monthlyFee);
         emit pay_royalty_fee();
@@ -178,7 +178,7 @@ contract LicensingAgreement {
         require(msg.sender == partyA.wallet, "Unauthorized party.");
         require(IPLicenseOffered && block.timestamp <= IPDate + 90 days, "IP License not offered or time expired.");
 
-        safeTransfer(partyB.wallet, developmentCost); // Transfer the stored development cost
+        transferTo(partyB.wallet, developmentCost); // Transfer the stored development cost
         emit use_intellectual_property();
 
     }
@@ -192,7 +192,7 @@ contract LicensingAgreement {
         emit provide_insurance_proof();
     }
 
-    function safeTransfer(address payable _to, uint256 _amount) internal {
+    function transferTo(address payable _to, uint256 _amount) internal {
         (bool success, ) = _to.call{value: _amount}("");
         require(success, "Transfer failed.");
     }

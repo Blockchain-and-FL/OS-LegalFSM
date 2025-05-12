@@ -144,7 +144,7 @@ contract Agreement {
         require(currentState == State.active, "Invalid state transition.");
         require(msg.sender == partyB, "Unauthorized party.");
         require(recommendCheck, "Recommend check is false.");
-        safeTransfer(payable(partyA), recommendFee);
+        transferTo(payable(partyA), recommendFee);
         recommendCheck = false;
         emit pay_on_success_candidate();
     }
@@ -153,7 +153,7 @@ contract Agreement {
         require(currentState == State.active, "Invalid state transition.");
         require(msg.sender == partyB, "Unauthorized party.");
         require(block.timestamp > nextIncomePayDate, "Next income pay date has not passed.");
-        safeTransfer(payable(partyA), income * payPercentage / 100);
+        transferTo(payable(partyA), income * payPercentage / 100);
         incomes.push(income);
         nextIncomePayDate += 30 days;
         emit pay_income();
@@ -164,7 +164,7 @@ contract Agreement {
         require(msg.sender == partyB, "Unauthorized party.");
         require(block.timestamp > nextAdFeeDate, "Next ad fee date has not passed.");
         require(adFee > seasonAdThreshold, "Ad fee is below threshold.");
-        safeTransfer(payable(partyA), adFee);
+        transferTo(payable(partyA), adFee);
         addTotalFee += adFee;
         nextAdFeeDate += 120 days;
         emit ad_fee_requirements();
@@ -190,7 +190,7 @@ contract Agreement {
         emit audit_provide();
     }
 
-    function safeTransfer(address payable recipient, uint amount) internal {
+    function transferTo(address payable recipient, uint amount) internal {
         recipient.transfer(amount);
     }
 }

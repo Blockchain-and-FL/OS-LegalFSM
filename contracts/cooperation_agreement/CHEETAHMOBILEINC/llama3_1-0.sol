@@ -123,7 +123,7 @@ contract Agreement {
         violationDate = block.timestamp;
         isViolated = true;
         uint amount = (partyArevenueShare * 30) / 100;
-        safeTransfer(payable(partyA), amount);
+        transferTo(payable(partyA), amount);
         currentState = State.violated;
         emit breach_contract();
         emit StateTransition(State.active, State.violated);
@@ -164,7 +164,7 @@ contract Agreement {
     }
 
     // Utility function
-    function safeTransfer(address payable recipient, uint amount) internal {
+    function transferTo(address payable recipient, uint amount) internal {
         (bool success, ) = recipient.call{value: amount}("");
         require(success, "Transfer failed.");
     }

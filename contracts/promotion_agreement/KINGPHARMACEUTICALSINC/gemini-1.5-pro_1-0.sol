@@ -60,7 +60,7 @@ contract ContractAgreement {
         currentState = State.draft;
     }
 
-    function safeTransfer(address payable _to, uint256 _amount) internal {
+    function transferTo(address payable _to, uint256 _amount) internal {
         (bool success, ) = _to.call{value: _amount}("");
         require(success, "Transfer failed.");
     }
@@ -141,7 +141,7 @@ contract ContractAgreement {
         violationDetails = "Audit discrepancies over 5%";
         violationDate = block.timestamp;
         if(auditor!=address(0)){
-             safeTransfer(auditor, auditFee);
+             transferTo(auditor, auditFee);
         }
        
         emit audit_records();
@@ -174,8 +174,8 @@ contract ContractAgreement {
         require(msg.sender == partyA.wallet, "Unauthorized party.");
 
         salePercentages = _salePercentages;
-        safeTransfer(partyA.wallet, _salesRoyalty * salePercentages[0] / 100);
-        safeTransfer(partyB.wallet, _salesRoyalty * salePercentages[1] / 100);
+        transferTo(partyA.wallet, _salesRoyalty * salePercentages[0] / 100);
+        transferTo(partyB.wallet, _salesRoyalty * salePercentages[1] / 100);
         emit post_termination_royalty();
     }
 

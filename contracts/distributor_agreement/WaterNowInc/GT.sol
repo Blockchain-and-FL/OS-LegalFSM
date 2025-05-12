@@ -80,7 +80,7 @@ contract DistributionAgreement {
 
     }
 
-    function safeTransfer(address payable _to, uint256 _amount) internal {
+    function transferTo(address payable _to, uint256 _amount) internal {
         require(address(this).balance >= _amount, "Insufficient balance.");
         (bool success, ) = _to.call{value: _amount}("");
         require(success, "Transfer failed.");
@@ -165,7 +165,7 @@ contract DistributionAgreement {
             }
             totalRevenue += revenueShare;
         }
-        safeTransfer(payable(partyB.wallet), totalRevenue);
+        transferTo(payable(partyB.wallet), totalRevenue);
         emit product_installation_profit();
     }
 
@@ -188,7 +188,7 @@ contract DistributionAgreement {
             oneTimePayment = last18monthsNetProfit;
         }
 
-        safeTransfer(payable(partyB.wallet), oneTimePayment);
+        transferTo(payable(partyB.wallet), oneTimePayment);
         currentState = State.terminated;
 
         emit once_payment_on_change();

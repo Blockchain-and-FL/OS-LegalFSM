@@ -77,7 +77,7 @@ contract Agreement {
     }
 
 
-    function safeTransfer(address payable _to, uint256 _amount) internal {
+    function transferTo(address payable _to, uint256 _amount) internal {
         (bool success, ) = _to.call{value: _amount}("");
         require(success, "Transfer failed.");
     }
@@ -167,7 +167,7 @@ contract Agreement {
         require(msg.sender == partyB, "Unauthorized party.");
         require(serviceInterruptHour > 1 hours && penaltyFee < currentMonthFee, "Conditions for penalty not met.");
 
-        safeTransfer(partyA, penaltyFee);
+        transferTo(partyA, penaltyFee);
         emit check_service_interruption();
     }
 
@@ -181,9 +181,9 @@ contract Agreement {
         nonSolicitationViolated = nonSolViolated;
         uint256 penalty = salary * 2;
         if (msg.sender == partyA) {
-           safeTransfer(partyB, penalty);
+           transferTo(partyB, penalty);
         } else {
-            safeTransfer(partyA, penalty);
+            transferTo(partyA, penalty);
         }
         emit enforce_non_solicitation();
 

@@ -201,7 +201,7 @@ contract ContractAgreement {
 
 
     // Helper function, assuming it's defined elsewhere
-    function safeTransfer(address payable _to, uint256 _amount) internal {}
+    function transferTo(address payable _to, uint256 _amount) internal {}
 
 
 }

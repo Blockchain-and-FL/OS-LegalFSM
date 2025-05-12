@@ -129,7 +129,7 @@ contract Agreement {
         violationDate = block.timestamp;
         violationDetails = "Transfer without Party A's consent";
         isTerminated = true;
-        safeTransfer(payable(partyA), loss);
+        transferTo(payable(partyA), loss);
         emit TransferContract();
         emit StateTransition(State.active, State.terminated);
     }
@@ -157,7 +157,7 @@ contract Agreement {
         if (violationCount >= 3) {
             isTerminated = true;
             terminationDate = block.timestamp;
-            safeTransfer(payable(partyA), performanceBond);
+            transferTo(payable(partyA), performanceBond);
             currentState = State.terminated;
             emit BreachContract();
             emit StateTransition(State.active, State.terminated);

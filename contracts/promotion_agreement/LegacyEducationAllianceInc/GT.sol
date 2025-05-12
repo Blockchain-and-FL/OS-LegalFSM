@@ -131,7 +131,7 @@ contract FSMContract {
         require(block.timestamp > executionDate + 6 * 30 days, "Time condition not met.");
 
         if (monthlyFee > monthlyRoyaltyFee && monthlyFee > salesRoyaltyFee && monthlyFee > minimumRoyaltyFee) {
-            safeTransfer(payable(partyA.wallet), monthlyFee);
+            transferTo(payable(partyA.wallet), monthlyFee);
         }
         royaltyPaymentHistory.push(monthlyFee);
         emit PayRoyaltyFee();
@@ -172,7 +172,7 @@ contract FSMContract {
         require(IPLicenseOffered, "IP License not offered.");
         require(block.timestamp <= IPDate + 90 days, "Use period expired.");
 
-        safeTransfer(payable(partyB.wallet), developmentCost);
+        transferTo(payable(partyB.wallet), developmentCost);
         emit UseIntellectualProperty();
     }
 
@@ -185,7 +185,7 @@ contract FSMContract {
         emit ProvideInsuranceProof();
     }
 
-    function safeTransfer(address payable recipient, uint amount) internal {
+    function transferTo(address payable recipient, uint amount) internal {
         require(address(this).balance >= amount, "Insufficient balance.");
         (bool success, ) = recipient.call{value: amount}("");
         require(success, "Transfer failed.");

@@ -125,7 +125,7 @@ contract Agreement {
     }
 
 
-    function safeTransfer(address payable _to, uint256 _amount) internal {  // Placeholder - DO NOT use in production without reentrancy guard
+    function transferTo(address payable _to, uint256 _amount) internal {  // Placeholder - DO NOT use in production without reentrancy guard
         (bool success, ) = _to.call{value: _amount}("");
         require(success, "Transfer failed.");
     }

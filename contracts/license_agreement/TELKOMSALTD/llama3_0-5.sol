@@ -91,7 +91,7 @@ contract Agreement {
             revenueSharePercentage = 8;
         }
         uint revenueShareFee = totalGrossRevenue * revenueSharePercentage / 100;
-        safeTransfer(payable(partyA), revenueShareFee);
+        transferTo(payable(partyA), revenueShareFee);
         emit CalculateRevenueShare();
     }
 
@@ -172,7 +172,7 @@ contract Agreement {
         emit StateTransition(State.active, State.violated);
     }
 
-    function safeTransfer(address payable recipient, uint amount) internal {
+    function transferTo(address payable recipient, uint amount) internal {
         (bool success, ) = recipient.call{ value: amount }("");
         require(success, "Transfer failed.");
     }

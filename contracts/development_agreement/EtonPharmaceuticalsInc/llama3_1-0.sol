@@ -112,7 +112,7 @@ contract ContractManagement {
         require(salesAmount > netSalesRoyaltyFloor, "Sales amount below royalty floor.");
         require(block.timestamp <= nextCalculationDate, "Calculation period not reached.");
         royalty = (salesAmount * royaltyRate) / 100;
-        safeTransfer(payable(partyB), royalty);
+        transferTo(payable(partyB), royalty);
         nextCalculationDate = block.timestamp + calculationInterval;
         emit periodic_calculate_royalty();
     }
@@ -159,7 +159,7 @@ contract ContractManagement {
         emit StateTransition(State.terminated, State.violated);
     }
 
-    function safeTransfer(address payable recipient, uint amount) internal {
+    function transferTo(address payable recipient, uint amount) internal {
         (bool success, ) = recipient.call{ value: amount }("");
         require(success, "Transfer failed.");
     }

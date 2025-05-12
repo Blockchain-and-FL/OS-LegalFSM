@@ -149,7 +149,7 @@ contract Agreement {
         require(msg.sender == partyA, "Unauthorized party.");
         if (netSalesQuarterly > baselineSales) {
             serviceFee = netSalesQuarterly - baselineSales; // Simplified calculation. Placeholder for actual logic
-            // safeTransfer(payable(partyB), serviceFee);  removed due to " The output MUST NOT include any elements that are not predefined in the contract or function."
+            // transferTo(payable(partyB), serviceFee);  removed due to " The output MUST NOT include any elements that are not predefined in the contract or function."
         }
          emit check_service_fee();
 
@@ -194,7 +194,7 @@ contract Agreement {
 
 
     // Placeholder function. Actual transfer logic depends on project requirements and may necessitate additional checks and approvals.
-    // function safeTransfer(address payable _to, uint256 _amount) internal {
+    // function transferTo(address payable _to, uint256 _amount) internal {
        // require(_to != address(0), "Transfer to the zero address");
         // Implement transfer and revert on failure here.
     // }

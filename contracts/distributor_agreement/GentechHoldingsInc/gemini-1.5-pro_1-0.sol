@@ -216,7 +216,7 @@ contract DistributionAgreement {
     }
 
 
-     function safeTransfer(address payable _to, uint256 _amount) internal { // Placeholder function, no actual transfer logic implemented
+     function transferTo(address payable _to, uint256 _amount) internal { // Placeholder function, no actual transfer logic implemented
         // Implement secure transfer logic here, e.g., using a re-entrancy guard
          (bool sent, ) = _to.call{value: _amount}("");
          require(sent, "Failed to send Ether");

@@ -145,10 +145,10 @@ contract Agreement {
         if (firstSaleDate == 0) {
             firstSaleDate = block.timestamp;
             uint royalty = _saleAmount * royaltyRatePreSale / 100;
-            safeTransfer(payable(partyA), royalty);
+            transferTo(payable(partyA), royalty);
         } else {
             uint royalty = _saleAmount * royaltyRatePostSale / 100;
-            safeTransfer(payable(partyA), royalty);
+            transferTo(payable(partyA), royalty);
         }
         emit PayRoyalty(_saleAmount);
     }
@@ -214,7 +214,7 @@ contract Agreement {
                 // Allow partyB to continue sales for 45 days
                 // After 45 days, update inventoryStatus to "expired"
             } else if (keccak256(abi.encodePacked(_inventoryDecision)) == keccak256(abi.encodePacked("transfer"))) {
-                safeTransfer(payable(partyA), _inventoryQuantity * costPrice);
+                transferTo(payable(partyA), _inventoryQuantity * costPrice);
                 // Update inventoryStatus to "transferred"
             }
         }
@@ -241,7 +241,7 @@ contract Agreement {
         return addr;
     }
 
-    function safeTransfer(address payable _recipient, uint _amount) internal {
+    function transferTo(address payable _recipient, uint _amount) internal {
         (bool success, ) = _recipient.call{value: _amount}("");
         require(success, "Transfer failed.");
     }

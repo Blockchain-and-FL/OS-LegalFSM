@@ -147,7 +147,7 @@ contract Agreement {
         require(currentState == State.active, "Invalid state transition.");
         require(serviceInterruptHour > 1 hours, "Service interruption hour not met.");
         require(penaltyFee < currentMonthFee, "Penalty fee too high.");
-        safeTransfer(partyAwallet, penaltyFee);
+        transferTo(partyAwallet, penaltyFee);
         emit check_service_interruption();
     }
 
@@ -156,7 +156,7 @@ contract Agreement {
         require((block.timestamp <= executionDate + nonSolicitationPeriod) || (block.timestamp <= terminationDate + nonSolicitationPeriod), "Non-solicitation period not reached.");
         require(nonSolicitationViolated, "Non-solicitation violation not detected.");
         uint penalty = salary * 2;
-        safeTransfer(partyAwallet == msg.sender ? partyBwallet : partyAwallet, penalty);
+        transferTo(partyAwallet == msg.sender ? partyBwallet : partyAwallet, penalty);
         emit enforce_non_solicitation();
     }
 

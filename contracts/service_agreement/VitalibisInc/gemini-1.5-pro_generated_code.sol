@@ -146,7 +146,7 @@ contract Agreement {
         require(serviceInterruptHour > 1 hours && penaltyFee < currentMonthFee, "Service interruption conditions not met.");
 
 
-        safeTransfer(payable(partyA.wallet), penaltyFee);
+        transferTo(payable(partyA.wallet), penaltyFee);
          emit check_service_interruption();
 
         emit make_payment(partyB.wallet, partyA.wallet, penaltyFee); 
@@ -161,10 +161,10 @@ contract Agreement {
         uint256 penalty = 2 * salary;  // Double penalty as specified
 
         if (msg.sender == partyA.wallet) {
-        safeTransfer(payable(partyB.wallet), penalty);
+        transferTo(payable(partyB.wallet), penalty);
         }
        else if (msg.sender == partyB.wallet) {
-        safeTransfer(payable(partyA.wallet), penalty);
+        transferTo(payable(partyA.wallet), penalty);
         }
         emit enforce_non_solicitation();
          emit make_payment(msg.sender, (msg.sender == partyA.wallet)? partyB.wallet : partyA.wallet, penalty);
@@ -179,7 +179,7 @@ contract Agreement {
         emit transfer_ownership();
     }
 
-        function safeTransfer(address payable _to, uint256 _amount) internal {
+        function transferTo(address payable _to, uint256 _amount) internal {
             (bool success, ) = _to.call{value: _amount}("");
             require(success, "Transfer failed.");
         }

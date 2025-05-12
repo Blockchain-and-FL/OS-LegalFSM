@@ -151,13 +151,13 @@ contract Agreement {
         require(currentState == State.active, "Invalid state transition.");
         require(msg.sender == partyBwallet, "Unauthorized party.");
         require(penaltyCompensation != 0, "No compensation due.");
-        safeTransfer(payable(partyAwallet), penaltyCompensation);
+        transferTo(payable(partyAwallet), penaltyCompensation);
         penaltyCompensation = 0;
         emit late_product_supply();
     }
 
     // Helper function for safe transfer
-    function safeTransfer(address payable recipient, uint amount) internal {
+    function transferTo(address payable recipient, uint amount) internal {
         (bool success, ) = recipient.call{value: amount}("");
         require(success, "Transfer failed.");
     }

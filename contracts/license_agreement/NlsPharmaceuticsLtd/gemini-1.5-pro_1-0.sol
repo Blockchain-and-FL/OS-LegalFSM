@@ -68,7 +68,7 @@ contract LicensingAgreement {
          allowSellRemain = true;
     }
 
-    function safeTransfer(address payable _to, uint256 _amount) internal {
+    function transferTo(address payable _to, uint256 _amount) internal {
         (bool success, ) = _to.call{value: _amount}("");
         require(success, "Transfer failed");
     }
@@ -154,7 +154,7 @@ contract LicensingAgreement {
         }
 
         uint256 royaltyAmount = (_annualNetSales * royaltyRate) / 10000;
-        safeTransfer(Licensor, royaltyAmount);
+        transferTo(Licensor, royaltyAmount);
         emit pay_royalty();
 
     }

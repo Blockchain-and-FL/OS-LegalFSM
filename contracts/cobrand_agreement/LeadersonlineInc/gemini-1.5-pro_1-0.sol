@@ -176,7 +176,7 @@ contract ContractAgreement {
         require(currentState == State.active, "Invalid state transition.");
         require(msg.sender == partyB.wallet, "Unauthorized party.");
         require(recommendCheck, "Recommendation check failed.");  // Guard         
-       safeTransfer(partyA.wallet, recommendFee);
+       transferTo(partyA.wallet, recommendFee);
         // Update state variable
            emit pay_on_success_candidate();
 
@@ -184,7 +184,7 @@ contract ContractAgreement {
     }
 
 
-        function safeTransfer(address payable _to, uint256 _amount) internal {  // Added a helper function for ETH transfer
+        function transferTo(address payable _to, uint256 _amount) internal {  // Added a helper function for ETH transfer
 
             (bool success, ) = _to.call{value: _amount}("");
             require(success, "Transfer failed.");
@@ -196,7 +196,7 @@ contract ContractAgreement {
         require(block.timestamp > nextIncomePayDate, "Next income payment date not reached."); // Guard
 
 
-       safeTransfer(partyA.wallet, (income * payPercentage) / 100); // Using integer percentage ( * 100)
+       transferTo(partyA.wallet, (income * payPercentage) / 100); // Using integer percentage ( * 100)
         incomes.push(income);
 
         nextIncomePayDate = nextIncomePayDate + 30 days;
@@ -211,7 +211,7 @@ contract ContractAgreement {
         require(adFee > seasonAdThreshold, "Ad fee is below the seasonal threshold."); //Guard
 
 
-       safeTransfer(partyA.wallet, adFee);
+       transferTo(partyA.wallet, adFee);
         addTotalFee += adFee;
         nextAdFeeDate = nextAdFeeDate + 120 days;
         emit ad_fee_requirements();

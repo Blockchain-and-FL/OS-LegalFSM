@@ -77,7 +77,7 @@ contract ContractFSM {
         buyoutStatus = _buyoutStatus;
         buyoutAmount = _buyoutAmount;
         terminationDate = block.timestamp;
-        safeTransfer(payable(msg.sender == partyA.wallet ? partyB.wallet : partyA.wallet), buyoutAmount);
+        transferTo(payable(msg.sender == partyA.wallet ? partyB.wallet : partyA.wallet), buyoutAmount);
         isTerminated = true;
         currentState = State.Terminated;
         emit TerminateAgreement();
@@ -127,7 +127,7 @@ contract ContractFSM {
         emit StateTransition(State.Active, State.Terminated);
     }
 
-    function safeTransfer(address payable recipient, uint amount) internal {
+    function transferTo(address payable recipient, uint amount) internal {
         require(address(this).balance >= amount, "Insufficient balance.");
         (bool success, ) = recipient.call{value: amount}("");
         require(success, "Transfer failed.");

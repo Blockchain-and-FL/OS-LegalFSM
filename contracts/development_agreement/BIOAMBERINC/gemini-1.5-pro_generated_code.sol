@@ -72,7 +72,7 @@ contract BioamberCargillAgreement {
         _;
     }
 
-    function safeTransfer(address payable _to, uint256 _amount) internal {
+    function transferTo(address payable _to, uint256 _amount) internal {
          (bool success, ) = _to.call{value: _amount}("");
          require(success, "Transfer failed.");
      }
@@ -185,7 +185,7 @@ contract BioamberCargillAgreement {
         milestone3PaymentStatus = true;
         milestone3Achieved = true;
         fund3 = _fund3;
-        safeTransfer(payable(partyA.wallet), _fund3);  // fund3 is amount
+        transferTo(payable(partyA.wallet), _fund3);  // fund3 is amount
 
 
         emit milestone_payment();

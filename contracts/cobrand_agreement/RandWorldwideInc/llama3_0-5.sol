@@ -100,8 +100,8 @@ contract Agreement {
         require(msg.sender == hostingParty, "Unauthorized hosting party.");
         // update revenue share
         // ...
-        safeTransfer(payable(partyA), revenueShareForA * revenue);
-        safeTransfer(payable(partyB), revenueShareForB * revenue);
+        transferTo(payable(partyA), revenueShareForA * revenue);
+        transferTo(payable(partyB), revenueShareForB * revenue);
         emit revenue_distribution();
     }
 
@@ -126,7 +126,7 @@ contract Agreement {
         emit audit_request();
     }
 
-    function safeTransfer(address payable recipient, uint amount) internal {
+    function transferTo(address payable recipient, uint amount) internal {
         (bool success, ) = recipient.call{ value: amount }("");
         require(success, "Transfer failed.");
     }

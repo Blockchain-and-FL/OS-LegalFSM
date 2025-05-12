@@ -93,7 +93,7 @@ contract Agreement {
         terminationDate = block.timestamp;
         buyoutAmount = _buyoutAmount;
         isTerminated = true;
-        safeTransfer(payable(partyB), _buyoutAmount);
+        transferTo(payable(partyB), _buyoutAmount);
         currentState = State.terminated;
         emit terminate_agreement();
         emit StateTransition(State.active, State.terminated);
@@ -141,7 +141,7 @@ contract Agreement {
         emit StateTransition(State.active, State.terminated);
     }
 
-    function safeTransfer(address payable recipient, uint amount) internal {
+    function transferTo(address payable recipient, uint amount) internal {
         (bool success, ) = recipient.call{ value: amount }("");
         require(success, "Transfer failed.");
     }

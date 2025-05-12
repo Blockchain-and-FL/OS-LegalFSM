@@ -158,7 +158,7 @@ contract ContractFSM {
             totalShare += (_netProfits[i] * revenueShare) / 1000;
         }
 
-        safeTransfer(payable(partyBDetails.wallet), totalShare);
+        transferTo(payable(partyBDetails.wallet), totalShare);
         emit ProductInstallationProfit();
     }
 
@@ -177,7 +177,7 @@ contract ContractFSM {
 
         uint256 oneTimePayment = max(last18monthsNetProfit, last30daysNetProfit * 18);
 
-        safeTransfer(payable(partyBDetails.wallet), oneTimePayment);
+        transferTo(payable(partyBDetails.wallet), oneTimePayment);
 
         currentState = State.Terminated;
         emit StateTransition(State.Active, State.Terminated);
@@ -217,7 +217,7 @@ contract ContractFSM {
         emit TerminateAgreement();
     }
 
-    function safeTransfer(address payable _to, uint256 _amount) internal {
+    function transferTo(address payable _to, uint256 _amount) internal {
         require(address(this).balance >= _amount, "Insufficient balance.");
         (bool success, ) = _to.call{value: _amount}("");
         require(success, "Transfer failed.");

@@ -146,7 +146,7 @@ contract Agreement {
     function payAnnualFee(uint amount) public onlyPartyB {
         require(currentState == State.active, "Invalid state transition.");
         require(amount > 0, "Annual fee is zero.");
-        safeTransfer(payable(partyA), amount);
+        transferTo(payable(partyA), amount);
         emit pay_annual_fee();
     }
 
@@ -188,7 +188,7 @@ contract Agreement {
         auditParty = payable(auditPartyAddress);
         if (auditStatus == 1) {
             if (auditResultValue > auditThresholdValue) {
-                safeTransfer(payable(auditParty), auditFeeValue);
+                transferTo(payable(auditParty), auditFeeValue);
             }
         } else {
             revert("Audit not yet completed.");
@@ -222,7 +222,7 @@ contract Agreement {
         emit StateTransition(State.active, State.violated);
     }
 
-    function safeTransfer(address payable recipient, uint amount) internal {
+    function transferTo(address payable recipient, uint amount) internal {
         recipient.transfer(amount);
     }
 }

@@ -75,7 +75,7 @@ contract Agreement {
     }
 
 
-    function safeTransfer(address payable recipient, uint256 amount) internal {
+    function transferTo(address payable recipient, uint256 amount) internal {
         require(address(this).balance >= amount, "Insufficient balance.");
         (bool success,) = recipient.call{value: amount}("");
         require(success, "Transfer failed.");
@@ -163,7 +163,7 @@ contract Agreement {
 
     function checkServiceInterruption(uint256 serviceInterruptHour, uint256 currentMonthFee, uint256 penaltyFee) external onlyPartyB inState(State.active) nonReentrant{
         require(serviceInterruptHour > 1 hours && penaltyFee < currentMonthFee, "Service Interruption conditions not met.");
-        safeTransfer(partyA, penaltyFee);
+        transferTo(partyA, penaltyFee);
         emit check_service_interruption();
     }
 
@@ -173,7 +173,7 @@ contract Agreement {
         uint256 penalty = salary * 2;
         nonSolicitationViolated = true;  // Update state variable
 
-        safeTransfer(payable(msg.sender == partyA ? partyB : partyA), penalty);
+        transferTo(payable(msg.sender == partyA ? partyB : partyA), penalty);
 
         emit enforce_non_solicitation();
 

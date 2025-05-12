@@ -133,7 +133,7 @@ contract LicensingFSM {
         }
 
         uint256 royalty = (annualNetSales * rate) / 100;
-        safeTransfer(payable(licensor.wallet), royalty);
+        transferTo(payable(licensor.wallet), royalty);
 
         emit PayRoyalty();
     }
@@ -223,7 +223,7 @@ contract LicensingFSM {
         emit BreachUnremedied();
     }
 
-    function safeTransfer(address payable recipient, uint256 amount) internal {
+    function transferTo(address payable recipient, uint256 amount) internal {
         require(amount > 0, "Transfer amount must be greater than zero.");
         (bool success,) = recipient.call{value: amount}("");
         require(success, "Failed to transfer funds.");

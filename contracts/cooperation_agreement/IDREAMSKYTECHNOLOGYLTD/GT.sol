@@ -132,7 +132,7 @@ contract ContractAgreement {
         violationDate = block.timestamp;
         violationDetails = "Transfer without Party A's consent";
         isTerminated = true;
-        safeTransfer(partyA.wallet, lossInput);
+        transferTo(partyA.wallet, lossInput);
          emit transfer_contract();
 
     }
@@ -169,7 +169,7 @@ contract ContractAgreement {
         if (violationCount >= 3) {
             isTerminated = true;
             terminationDate = block.timestamp;
-            safeTransfer(partyA.wallet, performanceBond);
+            transferTo(partyA.wallet, performanceBond);
 
         }
         currentState = State.violated;
@@ -178,7 +178,7 @@ contract ContractAgreement {
 
     }
 
-     function safeTransfer(address payable recipient, uint amount) internal {
+     function transferTo(address payable recipient, uint amount) internal {
         require(address(this).balance >= amount, "Insufficient balance.");
         (bool success, ) = recipient.call{value: amount}("");
         require(success, "Transfer failed.");

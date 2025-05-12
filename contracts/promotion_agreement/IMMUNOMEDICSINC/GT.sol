@@ -57,7 +57,7 @@ contract Agreement {
     }
 
 
-    function safeTransfer(address payable _to, uint256 _amount) internal {
+    function transferTo(address payable _to, uint256 _amount) internal {
         (bool success, ) = _to.call{value: _amount}("");
         require(success, "Transfer failed.");
     }
@@ -139,7 +139,7 @@ contract Agreement {
         require(msg.sender == partyA.wallet, "Unauthorized party.");
         require(netSalesQuarterly > baselineSales, "Guard condition not met.");
         serviceFee = netSalesQuarterly - baselineSales;
-        safeTransfer(payable(partyB.wallet), serviceFee);
+        transferTo(payable(partyB.wallet), serviceFee);
         emit check_service_fee();
     }
 

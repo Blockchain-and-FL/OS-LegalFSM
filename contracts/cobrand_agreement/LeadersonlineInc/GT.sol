@@ -81,7 +81,7 @@ contract ContractAgreement {
     }
 
 
-    function safeTransfer(address payable _to, uint256 _amount) internal {
+    function transferTo(address payable _to, uint256 _amount) internal {
         (bool success, ) = _to.call{value: _amount}("");
         require(success, "Transfer failed.");
     }
@@ -166,7 +166,7 @@ contract ContractAgreement {
         require(msg.sender == partyB.wallet, "Unauthorized party.");
         require(recommendCheck, "Recommendation check failed.");
 
-        safeTransfer(payable(partyA.wallet), recommendFee);
+        transferTo(payable(partyA.wallet), recommendFee);
         recommendCheck = false;
         emit pay_on_success_candidate();
     }
@@ -177,7 +177,7 @@ contract ContractAgreement {
         require(block.timestamp > nextIncomePayDate, "Next income payment date not reached.");
 
         uint256 amountToPay = (income * payPercentage) / 10000; // Calculating using basis points
-        safeTransfer(payable(partyA.wallet), amountToPay);
+        transferTo(payable(partyA.wallet), amountToPay);
         incomes.push(income);
         nextIncomePayDate = nextIncomePayDate + 30 days;
         emit pay_income();
@@ -188,7 +188,7 @@ contract ContractAgreement {
         require(msg.sender == partyB.wallet, "Unauthorized party.");
         require(block.timestamp > nextAdFeeDate && adFee > seasonAdThreshold, "Ad fee requirements not met.");
 
-        safeTransfer(payable(partyA.wallet), adFee);  // Transfer the provided 'adFee'
+        transferTo(payable(partyA.wallet), adFee);  // Transfer the provided 'adFee'
         addTotalFee += adFee;
         nextAdFeeDate = nextAdFeeDate + 120 days;
         emit ad_fee_requirements();

@@ -84,7 +84,7 @@ contract Agreement {
 
 
 
-    function safeTransfer(address payable _to, uint256 _amount) internal {
+    function transferTo(address payable _to, uint256 _amount) internal {
           (bool success, ) = _to.call{value: _amount}("");
           require(success, "Transfer failed.");
     }
@@ -175,7 +175,7 @@ contract Agreement {
              totalRevenueShare += (_netProfits[i] * revenueSharePercentage) / 10000;
         }
 
-        safeTransfer(partyB.wallet, totalRevenueShare);
+        transferTo(partyB.wallet, totalRevenueShare);
 
 
         emit product_installation_profit();
@@ -200,7 +200,7 @@ contract Agreement {
 
         uint256 oneTimePayment = last18monthsNetProfit > (last30daysNetProfit * 18) ? last18monthsNetProfit : (last30daysNetProfit * 18);
 
-        safeTransfer(partyB.wallet, oneTimePayment);
+        transferTo(partyB.wallet, oneTimePayment);
         currentState = State.terminated;
         emit StateTransition(State.active, State.terminated);
         emit once_payment_on_change();

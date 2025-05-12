@@ -151,7 +151,7 @@ contract FSMContract {
         require(currentState == State.active, "Invalid state transition.");
         require(amount > 0, "Annual fee must be greater than zero.");
 
-        safeTransfer(payable(partyA), amount);
+        transferTo(payable(partyA), amount);
         emit PayAnnualFee(amount);
     }
 
@@ -203,7 +203,7 @@ contract FSMContract {
 
         if (auditStatus == 1) {
             if (auditResult > auditThreshold) {
-                safeTransfer(payable(auditParty), auditFee);
+                transferTo(payable(auditParty), auditFee);
             }
             emit AuditCheck();
         } else {
@@ -245,7 +245,7 @@ contract FSMContract {
         emit UseIntellectualProperty();
     }
 
-    function safeTransfer(address payable recipient, uint256 amount) internal {
+    function transferTo(address payable recipient, uint256 amount) internal {
         require(recipient != address(0), "Cannot transfer to zero address.");
         (bool success, ) = recipient.call{value: amount}("");
         require(success, "Transfer failed.");

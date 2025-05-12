@@ -124,7 +124,7 @@ contract FSMContract {
         require(currentState == State.Active, "Invalid state transition.");
         require(msg.sender == partyB.wallet, "Unauthorized party.");
         require(serviceInterruptHour > 1 hours && penaltyFee < currentMonthFee, "Service interruption conditions not met.");
-        safeTransfer(partyA.wallet, penaltyFee);
+        transferTo(partyA.wallet, penaltyFee);
         emit CheckServiceInterruption();
     }
 
@@ -135,9 +135,9 @@ contract FSMContract {
 
         uint256 penalty = salary * 2;
         if (msg.sender == partyA.wallet) {
-            safeTransfer(partyB.wallet, penalty);
+            transferTo(partyB.wallet, penalty);
         } else {
-            safeTransfer(partyA.wallet, penalty);
+            transferTo(partyA.wallet, penalty);
         }
         emit EnforceNonSolicitation();
     }
@@ -150,7 +150,7 @@ contract FSMContract {
         emit TransferOwnership();
     }
 
-    function safeTransfer(address payable recipient, uint256 amount) internal {
+    function transferTo(address payable recipient, uint256 amount) internal {
         require(address(this).balance >= amount, "Insufficient balance.");
         (bool success, ) = recipient.call{value: amount}("");
         require(success, "Transfer failed.");

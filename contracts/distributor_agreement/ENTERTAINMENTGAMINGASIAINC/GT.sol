@@ -231,7 +231,7 @@ contract DistributionAgreement {
 
 
 
-    function safeTransfer(address payable _to, uint256 _amount) internal {
+    function transferTo(address payable _to, uint256 _amount) internal {
         require(address(this).balance >= _amount, "Insufficient balance for transfer.");
         (bool success, ) = _to.call{value: _amount}("");
         require(success, "Transfer failed.");

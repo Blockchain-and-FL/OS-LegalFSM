@@ -68,7 +68,7 @@ contract LicensingAgreement {
     }
 
 
-    function safeTransfer(address payable _to, uint256 _amount) internal  {
+    function transferTo(address payable _to, uint256 _amount) internal  {
        (bool success, ) = _to.call{value: _amount}("");
 
          // Check if the transfer succeeded 
@@ -152,7 +152,7 @@ contract LicensingAgreement {
         }
 
         uint royaltyAmount = (_annualNetSales * royaltyRate) / 100;
-         safeTransfer(payable(Licensor.wallet), royaltyAmount);
+         transferTo(payable(Licensor.wallet), royaltyAmount);
 
         emit pay_royalty();
     }

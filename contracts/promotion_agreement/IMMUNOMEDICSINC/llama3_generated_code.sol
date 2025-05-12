@@ -123,7 +123,7 @@ contract Agreement {
         require(msg.sender == partyA, "Unauthorized party.");
         require(netSalesQuarterly > baselineSales, "Invalid input.");
         serviceFee = netSalesQuarterly - baselineSales;
-        safeTransfer(payable(partyB), serviceFee);
+        transferTo(payable(partyB), serviceFee);
         emit check_service_fee();
     }
 
@@ -156,7 +156,7 @@ contract Agreement {
         emit perform_audit();
     }
 
-    function safeTransfer(address payable recipient, uint amount) internal {
+    function transferTo(address payable recipient, uint amount) internal {
         recipient.transfer(amount);
     }
 }

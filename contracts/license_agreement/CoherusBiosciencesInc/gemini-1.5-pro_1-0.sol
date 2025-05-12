@@ -78,7 +78,7 @@ contract BioeqCoherusAgreement {
     }
 
 
-    function safeTransfer(address payable _to, uint256 _amount) internal {  // Demonstrative function
+    function transferTo(address payable _to, uint256 _amount) internal {  // Demonstrative function
         (bool success, ) = _to.call{value: _amount}("");
         require(success, "Transfer failed.");
     }
@@ -185,7 +185,7 @@ contract BioeqCoherusAgreement {
         } else {
             royalty = (saleAmount * royaltyRatePostSale) / 100;
         }
-        safeTransfer(partyA.wallet, royalty);  // Demonstrative transfer
+        transferTo(partyA.wallet, royalty);  // Demonstrative transfer
         emit pay_royalty();
     }
 
@@ -270,7 +270,7 @@ contract BioeqCoherusAgreement {
 
         } else if (keccak256(bytes(inventoryDecision)) == keccak256(bytes("transfer"))) {
              uint256 transferAmount = inventoryQuantity * costPrice;
-             safeTransfer(partyA.wallet, transferAmount); // Demonstrative transfer
+             transferTo(partyA.wallet, transferAmount); // Demonstrative transfer
             inventoryStatus = "transferred";
 
 

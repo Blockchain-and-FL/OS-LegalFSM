@@ -153,7 +153,7 @@ contract FSMAgreement {
     }
 
     // Ensure safe transfer function without reentrancy attacks
-    function safeTransfer(address payable recipient, uint256 amount) private {
+    function transferTo(address payable recipient, uint256 amount) private {
         require(address(this).balance >= amount, "Insufficient balance for transfer");
         recipient.transfer(amount);
     }

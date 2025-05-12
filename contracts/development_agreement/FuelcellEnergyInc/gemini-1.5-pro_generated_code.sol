@@ -83,7 +83,7 @@ contract PatentLicenseAgreement {
         _;
     }
 
-    function safeTransfer(address payable _to, uint256 _amount) internal { // Stand-in for actual safe transfer mechanism. Replace as needed.
+    function transferTo(address payable _to, uint256 _amount) internal { // Stand-in for actual safe transfer mechanism. Replace as needed.
         (bool success, ) = _to.call{value: _amount}("");
         require(success, "Transfer failed.");
     }

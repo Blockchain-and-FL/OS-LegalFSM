@@ -81,7 +81,7 @@ contract Agreement {
         return uint256(keccak256(abi.encodePacked(year, month, day))); // Placeholder, replace with actual date conversion if needed.
     }
 
-    function safeTransfer(address payable _to, uint256 _amount) internal {
+    function transferTo(address payable _to, uint256 _amount) internal {
         (bool success, ) = _to.call{value: _amount}("");
         require(success, "Transfer failed.");
     }
@@ -167,7 +167,7 @@ contract Agreement {
         require(msg.sender == partyB.wallet, "Unauthorized party.");
         require(recommendCheck, "Recommendation check failed.");
 
-        safeTransfer(partyA.wallet, recommendFee);
+        transferTo(partyA.wallet, recommendFee);
         // recommendCheck = false;  Cannot directly modify input parameter. Consider returning a value or using a separate state variable.
         emit pay_on_success_candidate();
     }
@@ -178,7 +178,7 @@ contract Agreement {
         require(block.timestamp > nextIncomePayDate, "Next income payment date not reached.");
 
         uint256 amountToPay = (income * payPercentage) / 10000; // Calculating percentage using basis points
-        safeTransfer(partyA.wallet, amountToPay);
+        transferTo(partyA.wallet, amountToPay);
         incomes.push(income);
         nextIncomePayDate = nextIncomePayDate + 30 days;
         emit pay_income();
@@ -190,7 +190,7 @@ contract Agreement {
         require(msg.sender == partyB.wallet, "Unauthorized party.");
         require(block.timestamp > nextAdFeeDate && adFee > seasonAdThreshold, "Ad fee requirements not met.");
 
-        safeTransfer(partyA.wallet, adFee); // Assuming 'income' in the FSM description refers to 'adFee'
+        transferTo(partyA.wallet, adFee); // Assuming 'income' in the FSM description refers to 'adFee'
         addTotalFee += adFee;
         nextAdFeeDate = nextAdFeeDate + 120 days;
         emit ad_fee_requirements();

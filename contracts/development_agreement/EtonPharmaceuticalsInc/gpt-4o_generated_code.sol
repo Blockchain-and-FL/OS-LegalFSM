@@ -46,7 +46,7 @@ contract LicenseAgreementFSM {
     }
 
     // Utility functions
-    function safeTransfer(address payable recipient, uint256 amount) internal {
+    function transferTo(address payable recipient, uint256 amount) internal {
         require(address(this).balance >= amount, "Insufficient funds for transfer.");
         (bool success, ) = recipient.call{value: amount}("");
         require(success, "Transfer failed.");
@@ -120,7 +120,7 @@ contract LicenseAgreementFSM {
         require(block.timestamp <= nextCalculationDate, "Calculation period expired.");
 
         royalty = (salesAmount * royaltyRate) / 100;
-        safeTransfer(partyB.wallet, royalty);
+        transferTo(partyB.wallet, royalty);
         nextCalculationDate = block.timestamp + calculationInterval;
 
         emit PeriodicCalculateRoyalty(royalty);
@@ -151,7 +151,7 @@ contract LicenseAgreementFSM {
         require(currentState == State.Active, "Invalid state transition.");
         require(breachFlag, "No breach occurred.");
 
-        safeTransfer(payable(msg.sender), damageFee);
+        transferTo(payable(msg.sender), damageFee);
         transferOwnershipToPartyA();
         currentState = State.Terminated;
         endDate = block.timestamp;

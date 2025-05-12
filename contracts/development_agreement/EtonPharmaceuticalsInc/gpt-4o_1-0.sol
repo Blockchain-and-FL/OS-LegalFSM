@@ -124,7 +124,7 @@ contract ContractFSM {
         require(salesAmount > netSalesRoyaltyFloor, "Sales amount below floor.");
         require(block.timestamp < nextCalculationDate, "Calculation date passed.");
         royalty = (salesAmount * royaltyRate) / 100;
-        safeTransfer(payable(partyB), royalty);
+        transferTo(payable(partyB), royalty);
         nextCalculationDate = block.timestamp + calculationInterval;
         emit PeriodicCalculateRoyalty(royalty);
     }
@@ -166,7 +166,7 @@ contract ContractFSM {
         emit StateTransition(State.terminated, State.violated);
     }
     
-    function safeTransfer(address payable recipient, uint256 amount) internal {
+    function transferTo(address payable recipient, uint256 amount) internal {
         require(address(this).balance >= amount, "Insufficient balance for transfer");
         (bool success, ) = recipient.call{value: amount}("");
         require(success, "Transfer failed!");

@@ -124,7 +124,7 @@ contract RoyaltyContract {
         require(salesAmount > netSalesRoyaltyFloor, "Sales amount too low.");
         require(block.timestamp <= nextCalculationDate, "Calculation time passed.");
         royalty = (salesAmount * royaltyRate) / 100;
-        safeTransfer(payable(partyB), royalty);
+        transferTo(payable(partyB), royalty);
         nextCalculationDate = block.timestamp + calculationInterval;
         emit periodic_calculate_royalty();
         emit StateTransition(State.active, State.active);
@@ -171,7 +171,7 @@ contract RoyaltyContract {
         emit StateTransition(State.terminated, State.violated);
     }
 
-    function safeTransfer(address payable recipient, uint amount) internal {
+    function transferTo(address payable recipient, uint amount) internal {
         (bool success, ) = recipient.call{ value: amount }("");
         require(success, "Transfer failed.");
     }

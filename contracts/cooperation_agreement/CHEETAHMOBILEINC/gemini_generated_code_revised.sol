@@ -67,7 +67,7 @@ contract RevenueSharingAgreement {
     }
 
 
-    function safeTransfer(address payable _to, uint256 _amount) internal {
+    function transferTo(address payable _to, uint256 _amount) internal {
         (bool success, ) = _to.call{value: _amount}("");
         require(success, "Transfer failed.");
     }
@@ -122,7 +122,7 @@ contract RevenueSharingAgreement {
 
         violationDate = block.timestamp;
         isViolated = true;
-        safeTransfer(partyA, partyARevenueShare * 30 / 100);
+        transferTo(partyA, partyARevenueShare * 30 / 100);
         currentState = State.violated;
         emit breach_contract();
         emit StateTransition(State.active, State.violated);

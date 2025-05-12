@@ -165,7 +165,7 @@ contract BioCatalystAgreement {
         require(currentState == State.active, "Invalid state transition.");
         require(_milestone3Achieved, "Milestone 3 not achieved.");
         milestone3Achieved = _milestone3Achieved;
-        safeTransfer(payable(partyA), _fund3);
+        transferTo(payable(partyA), _fund3);
         emit milestone_payment();
     }
 
@@ -197,7 +197,7 @@ contract BioCatalystAgreement {
     }
 
     // Helper function to transfer funds safely
-    function safeTransfer(address payable recipient, uint amount) internal {
+    function transferTo(address payable recipient, uint amount) internal {
         (bool success,) = recipient.call{value: amount}("");
         require(success, "Failed to transfer funds.");
     }

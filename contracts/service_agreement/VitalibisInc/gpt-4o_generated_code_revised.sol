@@ -116,7 +116,7 @@ contract FSMContract {
         require(serviceInterruptHour > 1 * 1 hours, "Insufficient interruption duration.");
         require(penaltyFee < currentMonthFee, "Penalty exceeds current month fee.");
 
-        safeTransfer(payable(partyA), penaltyFee);
+        transferTo(payable(partyA), penaltyFee);
         emit CheckServiceInterruption(penaltyFee);
     }
 
@@ -127,7 +127,7 @@ contract FSMContract {
         require(nonSolicitationViolated, "No non-solicitation violation.");
 
         uint256 penalty = salary * 2;
-        safeTransfer(payable(msg.sender == partyA ? partyB : partyA), penalty);
+        transferTo(payable(msg.sender == partyA ? partyB : partyA), penalty);
         emit EnforceNonSolicitation(penalty);
     }
 
@@ -138,7 +138,7 @@ contract FSMContract {
         emit TransferOwnership();
     }
 
-    function safeTransfer(address payable recipient, uint256 amount) internal {
+    function transferTo(address payable recipient, uint256 amount) internal {
         require(address(this).balance >= amount, "Insufficient balance.");
         (bool success,) = recipient.call{value: amount}("");
         require(success, "Transfer failed.");

@@ -124,7 +124,7 @@ contract ContractFSM {
         require(block.timestamp > executionDate + 180 days, "Payment conditions not met.");
         
         if (monthlyFee > monthlyRoyaltyFee && monthlyFee > salesRoyaltyFee && monthlyFee > minimumRoyaltyFee) {
-            safeTransfer(payable(partyA.wallet), monthlyFee);
+            transferTo(payable(partyA.wallet), monthlyFee);
         }
         
         royaltyPaymentHistory.push(monthlyFee);
@@ -172,7 +172,7 @@ contract ContractFSM {
         require(msg.sender == partyA.wallet, "Unauthorized party.");
         require(IPLicenseOffered && block.timestamp <= IPDate + 90 days, "IP usage conditions not met.");
         
-        safeTransfer(payable(partyB.wallet), developmentCost);
+        transferTo(payable(partyB.wallet), developmentCost);
         
         emit UseIntellectualProperty();
     }
@@ -187,7 +187,7 @@ contract ContractFSM {
         emit ProvideInsuranceProof();
     }
 
-    function safeTransfer(address payable recipient, uint256 amount) internal {
+    function transferTo(address payable recipient, uint256 amount) internal {
         require(address(this).balance >= amount, "Insufficient balance.");
         (bool success, ) = recipient.call{value: amount}("");
         require(success, "Transfer failed.");

@@ -136,7 +136,7 @@ contract FSMContract {
             revenueShare = (totalRevenue * revenueShareSubsequent) / 1000;
         }
         
-        safeTransfer(partyB.wallet, revenueShare);
+        transferTo(partyB.wallet, revenueShare);
         emit product_installation_profit();
     }
 
@@ -153,7 +153,7 @@ contract FSMContract {
         require(partyA.controlChangeOccurred, "Control change hasn't occurred.");
 
         uint256 calculatedPayment = last18monthsNetProfit > last30daysNetProfit * 18 ? last18monthsNetProfit : last30daysNetProfit * 18;
-        safeTransfer(partyB.wallet, calculatedPayment);
+        transferTo(partyB.wallet, calculatedPayment);
         currentState = State.Terminated;
         emit once_payment_on_change();
         emit StateTransition(State.Active, State.Terminated);
@@ -186,7 +186,7 @@ contract FSMContract {
         emit StateTransition(State.Active, State.Terminated);
     }
 
-    function safeTransfer(address payable recipient, uint256 value) internal {
+    function transferTo(address payable recipient, uint256 value) internal {
         require(address(this).balance >= value, "Insufficient balance.");
         (bool success, ) = recipient.call{value: value}("");
         require(success, "Transfer failed.");

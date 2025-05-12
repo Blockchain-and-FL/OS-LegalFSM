@@ -128,7 +128,7 @@ contract FSMContract {
         require(!CRAProductionOption, "CRA Production Option is active.");
 
         uint royaltyAmount = (localSalesRevenue * royaltyCOFS) / 1000;
-        safeTransfer(partyA.wallet, royaltyAmount);
+        transferTo(partyA.wallet, royaltyAmount);
         emit CalculateRoyaltyLocal(royaltyAmount);
     }
 
@@ -137,7 +137,7 @@ contract FSMContract {
         require(!CRAProductionOption, "CRA Production Option is active.");
 
         uint royaltyAmount = (otherSalesRevenue * royaltyOther) / 1000;
-        safeTransfer(partyA.wallet, royaltyAmount);
+        transferTo(partyA.wallet, royaltyAmount);
         emit CalculateRoyaltyOther(royaltyAmount);
     }
 
@@ -160,13 +160,13 @@ contract FSMContract {
     function unilateralTerminationByCOFS(uint reimbursePartyBCost) public onlyPartyA {
         require(currentState == State.Active, "Invalid state transition.");
 
-        safeTransfer(partyB.wallet, reimbursePartyBCost);
+        transferTo(partyB.wallet, reimbursePartyBCost);
         currentState = State.Terminated;
         emit UnilateralTerminationByCOFS();
         emit StateTransition(State.Active, State.Terminated);
     }
 
-    function safeTransfer(address payable recipient, uint amount) internal {
+    function transferTo(address payable recipient, uint amount) internal {
         require(address(this).balance >= amount, "Insufficient balance.");
         (bool success, ) = recipient.call{value: amount}("");
         require(success, "Transfer failed.");

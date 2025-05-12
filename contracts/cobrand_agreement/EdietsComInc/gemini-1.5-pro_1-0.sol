@@ -223,7 +223,7 @@ contract Agreement {
     }
 
  // Helper function
-     function safeTransfer(address payable _to, uint256 _amount) internal {
+     function transferTo(address payable _to, uint256 _amount) internal {
 
     // Ensure sufficient balance
         require(address(this).balance >= _amount, "Contract balance insufficient");

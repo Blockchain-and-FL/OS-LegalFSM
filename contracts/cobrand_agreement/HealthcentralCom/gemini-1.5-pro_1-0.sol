@@ -74,7 +74,7 @@ contract Agreement {
         currentState = State.draft;
     }
 
-    function safeTransfer(address payable _to, uint256 _amount) internal {
+    function transferTo(address payable _to, uint256 _amount) internal {
         (bool success, ) = _to.call{value: _amount}("");
         require(success, "Transfer failed.");
     }
@@ -130,8 +130,8 @@ contract Agreement {
         require(_revenue > revenueSharingThreshold, "Revenue below threshold.");
         uint256 extraRevenue = _revenue - revenueSharingThreshold;
         uint256 sharedRevenue = (extraRevenue * revenueSharingRate) / 100;
-        safeTransfer(partyA.wallet, sharedRevenue / 2);
-        safeTransfer(partyB.wallet, sharedRevenue / 2);
+        transferTo(partyA.wallet, sharedRevenue / 2);
+        transferTo(partyB.wallet, sharedRevenue / 2);
 
         emit share_revenue();
     }

@@ -146,7 +146,7 @@ contract FSMContract {
         require(_milestone3Achieved, "Milestone not achieved.");
 
         milestone3Achieved = _milestone3Achieved;
-        safeTransfer(payable(partyA.wallet), fund3);
+        transferTo(payable(partyA.wallet), fund3);
         emit MilestonePayment();
     }
 
@@ -168,7 +168,7 @@ contract FSMContract {
         emit AuditRight();
     }
 
-    function safeTransfer(address payable recipient, uint256 amount) private {
+    function transferTo(address payable recipient, uint256 amount) private {
         require(recipient != address(0), "Invalid recipient address.");
         require(amount > 0, "Amount must be greater than zero.");
         recipient.transfer(amount);

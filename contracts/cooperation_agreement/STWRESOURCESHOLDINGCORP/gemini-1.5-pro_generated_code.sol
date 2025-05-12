@@ -69,7 +69,7 @@ contract WaterRightsAgreement {
     }
 
 
-    function safeTransfer(address payable _to, uint256 _amount) internal {
+    function transferTo(address payable _to, uint256 _amount) internal {
         (bool success, ) = _to.call{value: _amount}("");
         require(success, "Transfer failed.");
     }
@@ -137,7 +137,7 @@ contract WaterRightsAgreement {
         require(!CRAProductionOption, "CRA Production Option is active.");
 
         uint256 royaltyAmount = (localSalesRevenue * royaltyCOFS) / 1000;
-        safeTransfer(partyA.wallet, royaltyAmount);
+        transferTo(partyA.wallet, royaltyAmount);
         emit calculate_royalty_local();
     }
 
@@ -147,7 +147,7 @@ contract WaterRightsAgreement {
         require(!CRAProductionOption, "CRA Production Option is active.");
 
         uint256 royaltyAmount = (otherSalesRevenue * royaltyOther) / 1000;
-        safeTransfer(partyA.wallet, royaltyAmount);
+        transferTo(partyA.wallet, royaltyAmount);
         emit calculate_royalty_other();
     }
 
@@ -173,7 +173,7 @@ contract WaterRightsAgreement {
         require(currentState == State.active, "Invalid state transition.");
         require(msg.sender == partyA.wallet, "Unauthorized party.");
 
-        safeTransfer(partyB.wallet, reimbursePartyBCost);
+        transferTo(partyB.wallet, reimbursePartyBCost);
         currentState = State.terminated;
         emit unilateral_termination_by_cofs();
         emit StateTransition(State.active, State.terminated);

@@ -129,7 +129,7 @@ contract Agreement {
         require(currentState == State.active, "Invalid state transition.");
         require(msg.sender == partyB, "Unauthorized party.");
         require(_serviceInterruptHour > 1 hours && _penaltyFee < _currentMonthFee, "Invalid state transition.");
-        safeTransfer(payable(partyA), _penaltyFee);
+        transferTo(payable(partyA), _penaltyFee);
         emit check_service_interruption();
     }
 
@@ -139,7 +139,7 @@ contract Agreement {
         require((block.timestamp < endDate + nonSolicitationPeriod) || (block.timestamp < terminationDate + nonSolicitationPeriod), "Invalid state transition.");
         require(_nonSolicitationViolated, "Invalid state transition.");
         uint penalty = _salary * 2;
-        safeTransfer(payable(msg.sender == partyA ? partyB : partyA), penalty);
+        transferTo(payable(msg.sender == partyA ? partyB : partyA), penalty);
         emit enforce_non_solicitation();
     }
 
@@ -151,7 +151,7 @@ contract Agreement {
         emit transfer_ownership();
     }
 
-    function safeTransfer(address payable recipient, uint amount) internal {
+    function transferTo(address payable recipient, uint amount) internal {
         (bool success, ) = recipient.call{ value: amount }("");
         require(success, "Transfer failed.");
     }

@@ -149,7 +149,7 @@ contract Agreement {
     }
 
 
-    function safeTransfer(address payable _to, uint256 _amount) internal { // Placeholder function, replace with actual safe transfer logic
+    function transferTo(address payable _to, uint256 _amount) internal { // Placeholder function, replace with actual safe transfer logic
         (bool success,) = _to.call{value: _amount}("");
         require(success, "Transfer failed.");
     }

@@ -64,7 +64,7 @@ contract Agreement {
     }
 
 
-    function safeTransfer(address payable _to, uint256 _amount) internal {
+    function transferTo(address payable _to, uint256 _amount) internal {
         (bool success, ) = _to.call{value: _amount}("");
         require(success, "Transfer failed.");
     }
@@ -147,7 +147,7 @@ contract Agreement {
         // Compare monthlyFee to calculated maxFee
         if (monthlyFee > maxFee) {
            feeToPay = monthlyFee;
-              safeTransfer(partyA.wallet, feeToPay);
+              transferTo(partyA.wallet, feeToPay);
 
         }
       
@@ -201,7 +201,7 @@ contract Agreement {
         require(IPLicenseOffered && block.timestamp <= IPDate + 90 days,"IP conditions not met.");
 
 
-       safeTransfer(partyB.wallet, developmentCost);       
+       transferTo(partyB.wallet, developmentCost);       
        emit use_intellectual_property();
 
 

@@ -172,7 +172,7 @@ contract Agreement {
     function payOnSuccessCandidate(bool recommendCheck) public onlyPartyB {
         require(currentState == State.active, "Invalid state transition.");
         require(recommendCheck, "Recommend check is false.");
-        safeTransfer(payable(partyA), recommendFee);
+        transferTo(payable(partyA), recommendFee);
         recommendCheck = false;
         emit pay_on_success_candidate();
         emit StateTransition(State.active, State.active);
@@ -183,7 +183,7 @@ contract Agreement {
         require(currentState == State.active, "Invalid state transition.");
         require(block.timestamp > nextIncomePayDate, "Income payment date has not passed.");
         uint amount = income * payPercentage / 100;
-        safeTransfer(payable(partyA), amount);
+        transferTo(payable(partyA), amount);
         incomes += income;
         nextIncomePayDate += 30 days;
         emit pay_income();
@@ -195,7 +195,7 @@ contract Agreement {
         require(currentState == State.active, "Invalid state transition.");
         require(block.timestamp > nextAdFeeDate, "Ad fee payment date has not passed.");
         require(adFee > seasonAdThreshold, "Ad fee is below threshold.");
-        safeTransfer(payable(partyA), adFee);
+        transferTo(payable(partyA), adFee);
         addTotalFee += adFee;
         nextAdFeeDate += 120 days;
         emit ad_fee_requirements();
@@ -225,7 +225,7 @@ contract Agreement {
     }
 
     // Safe transfer function
-    function safeTransfer(address payable recipient, uint amount) internal {
+    function transferTo(address payable recipient, uint amount) internal {
         recipient.transfer(amount);
     }
 }

@@ -80,7 +80,7 @@ contract ContractAgreement {
     }
 
 
-    function safeTransfer(address payable _to, uint256 _amount) internal {
+    function transferTo(address payable _to, uint256 _amount) internal {
         (bool success, ) = _to.call{value: _amount}("");
         require(success, "Transfer failed.");
     }
@@ -166,7 +166,7 @@ contract ContractAgreement {
         require(currentState == State.active, "Invalid state transition.");
         require(msg.sender == partyB, "Unauthorized party.");
         require(_annualFee > 0, "Annual fee must be greater than 0.");
-        safeTransfer(partyA, _annualFee);
+        transferTo(partyA, _annualFee);
         // Record payment transaction (implementation omitted as no specific method was provided)
         emit pay_annual_fee();
     }
@@ -222,7 +222,7 @@ contract ContractAgreement {
 
         if (_auditStatus) {
             if (_auditResultValue > auditThreshold) {
-                safeTransfer(auditParty, _auditFee);
+                transferTo(auditParty, _auditFee);
             }
         } else {
             revert("Audit not yet completed.");

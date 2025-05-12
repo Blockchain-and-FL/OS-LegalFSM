@@ -126,7 +126,7 @@ contract Agreement {
         require(msg.sender == partyB, "Unauthorized party.");
         require(block.timestamp > executionDate + 6 * 30 days, "Royalty fee not yet due.");
         if (monthlyFee > monthlyRoyaltyFee && monthlyFee > salesRoyaltyFee && monthlyFee > minimumRoyaltyFee) {
-            safeTransfer(payable(partyA), monthlyFee);
+            transferTo(payable(partyA), monthlyFee);
         }
         royaltyPaymentHistory.push(monthlyFee);
         emit pay_royalty_fee();
@@ -163,7 +163,7 @@ contract Agreement {
         require(msg.sender == partyA, "Unauthorized party.");
         require(IPLicenseOffered, "IP license not yet offered.");
         require(block.timestamp > IPDate && block.timestamp < IPDate + 90 days, "IP license not yet used.");
-        safeTransfer(payable(partyB), developmentCost);
+        transferTo(payable(partyB), developmentCost);
         emit use_intellectual_property();
     }
 
@@ -174,7 +174,7 @@ contract Agreement {
         emit provide_insurance_proof();
     }
 
-    function safeTransfer(address payable recipient, uint amount) internal {
+    function transferTo(address payable recipient, uint amount) internal {
         (bool success, ) = recipient.call{ value: amount }("");
         require(success, "Transfer failed.");
     }

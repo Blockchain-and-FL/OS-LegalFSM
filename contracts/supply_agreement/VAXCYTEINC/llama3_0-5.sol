@@ -138,7 +138,7 @@ contract Agreement {
         require(currentState == State.active, "Invalid state transition.");
         require(msg.sender == partyB, "Unauthorized party.");
         require(penaltyCompensation != 0, "No compensation to transfer.");
-        safeTransfer(payable(partyA), penaltyCompensation);
+        transferTo(payable(partyA), penaltyCompensation);
         penaltyCompensation = 0;
         emit late_product_supply();
     }

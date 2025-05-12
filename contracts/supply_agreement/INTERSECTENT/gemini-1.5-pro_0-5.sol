@@ -55,7 +55,7 @@ contract ContractAgreement {
         currentState = State.draft;
     }
 
-    function safeTransfer(address payable _to, uint256 _amount) internal {
+    function transferTo(address payable _to, uint256 _amount) internal {
         (bool success, ) = _to.call{value: _amount}("");
         require(success, "Transfer failed.");
     }
@@ -97,9 +97,9 @@ contract ContractAgreement {
             terminationDate = block.timestamp;
             buyoutAmount = _buyoutAmount;
             if(msg.sender == partyA){
-                safeTransfer(partyB, buyoutAmount);
+                transferTo(partyB, buyoutAmount);
             } else {
-                safeTransfer(partyA, buyoutAmount);
+                transferTo(partyA, buyoutAmount);
             }
             isTerminated = true;
             currentState = State.terminated;

@@ -165,7 +165,7 @@ contract BioamberCargillAgreement {
         require(milestone3Achieved, "Milestone 3 not achieved");
         milestone3Achieved = true;
         // Transfer fund3 to partyA
-        safeTransfer(payable(partyA), fund3);
+        transferTo(payable(partyA), fund3);
         emit milestone_payment();
     }
 

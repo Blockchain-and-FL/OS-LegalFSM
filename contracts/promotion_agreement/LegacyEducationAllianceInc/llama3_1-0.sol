@@ -115,7 +115,7 @@ contract Agreement {
         require(currentState == State.active, "Invalid state transition.");
         require(block.timestamp > executionDate + 6 * 30 days, "Royalty fee payment not due yet.");
         if (_monthlyFee > _monthlyRoyaltyFee && _monthlyFee > _salesRoyaltyFee && _monthlyFee > minimumRoyaltyFee) {
-            safeTransfer(partyA, _monthlyFee);
+            transferTo(partyA, _monthlyFee);
         }
         royaltyPaymentHistory.push(_monthlyFee);
         emit pay_royalty_fee();
@@ -144,7 +144,7 @@ contract Agreement {
         require(currentState == State.active, "Invalid state transition.");
         require(IPLicenseOffered, "IP license not offered.");
         require(block.timestamp < IPDate + 90 days, "IP usage period passed.");
-        safeTransfer(partyB, developmentCost);
+        transferTo(partyB, developmentCost);
         emit use_intellectual_property();
     }
 
@@ -154,7 +154,7 @@ contract Agreement {
         emit provide_insurance_proof();
     }
 
-    function safeTransfer(address payable _to, uint _amount) internal {
+    function transferTo(address payable _to, uint _amount) internal {
         (bool success, ) = _to.call{ value: _amount }("");
         require(success, "Transfer failed.");
     }

@@ -187,7 +187,7 @@ contract ContractManagement {
         return currentState;
     }
 
-    function safeTransfer(address payable _to, uint _amount) internal {
+    function transferTo(address payable _to, uint _amount) internal {
         // implement safe transfer logic
     }
 }

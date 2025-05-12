@@ -105,8 +105,8 @@ contract FSMContract {
         uint256 extraRevenue = revenue - revenueSharingThreshold;
         uint256 sharedRevenue = (extraRevenue * revenueSharingRate) / 100;
 
-        safeTransfer(payable(partyA.wallet), sharedRevenue / 2);
-        safeTransfer(payable(partyB.wallet), sharedRevenue / 2);
+        transferTo(payable(partyA.wallet), sharedRevenue / 2);
+        transferTo(payable(partyB.wallet), sharedRevenue / 2);
 
         emit ShareRevenue(revenue);
     }
@@ -167,7 +167,7 @@ contract FSMContract {
         emit PerformAudit();
     }
 
-    function safeTransfer(address payable recipient, uint256 amount) internal {
+    function transferTo(address payable recipient, uint256 amount) internal {
         require(address(this).balance >= amount, "Insufficient balance for transfer.");
         (bool success, ) = recipient.call{value: amount}("");
         require(success, "Transfer failed.");

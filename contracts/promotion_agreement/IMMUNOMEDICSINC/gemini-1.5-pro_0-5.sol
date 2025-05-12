@@ -98,7 +98,7 @@ contract Agreement {
     }
 
 
-    function safeTransfer(address payable _to, uint256 _amount) internal {
+    function transferTo(address payable _to, uint256 _amount) internal {
         (bool success, ) = _to.call{value: _amount}("");
         require(success, "Transfer failed.");
     }
@@ -189,7 +189,7 @@ contract Agreement {
 
 
         serviceFee = _netSalesQuarterly - _baselineSales; // Placeholder calculation
-        safeTransfer(partyB, serviceFee);
+        transferTo(partyB, serviceFee);
 
         emit check_service_fee(); // No state change
     }

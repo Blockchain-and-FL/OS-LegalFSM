@@ -64,7 +64,7 @@ contract ContractAgreement {
     }
 
 
-    function safeTransfer(address payable _to, uint256 _value) internal {
+    function transferTo(address payable _to, uint256 _value) internal {
         (bool success, ) = _to.call{value: _value}("");
         require(success, "Transfer failed.");
     }
@@ -133,7 +133,7 @@ contract ContractAgreement {
         violationDate = block.timestamp;
         violationDetails = "Transfer without Party A's consent";
         isTerminated = true;
-        safeTransfer(payable(partyA.wallet), loss_);
+        transferTo(payable(partyA.wallet), loss_);
         emit transfer_contract();
     }
 
@@ -163,7 +163,7 @@ contract ContractAgreement {
         if (violationCount >= 3) {
             isTerminated = true;
             terminationDate = block.timestamp;
-            safeTransfer(payable(partyA.wallet), performanceBond);
+            transferTo(payable(partyA.wallet), performanceBond);
             currentState = State.terminated;
             emit StateTransition(State.active, State.terminated);
 

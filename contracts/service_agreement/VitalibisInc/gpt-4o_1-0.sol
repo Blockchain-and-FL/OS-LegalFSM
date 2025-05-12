@@ -135,7 +135,7 @@ contract ContractFSM {
         require(msg.sender == partyB.wallet, "Unauthorized party.");
         require(serviceInterruptHour > 1 hours && penaltyFee < currentMonthFee, "Conditions not met.");
 
-        safeTransfer(partyA.wallet, penaltyFee);
+        transferTo(partyA.wallet, penaltyFee);
         emit check_service_interruption();
     }
 
@@ -147,7 +147,7 @@ contract ContractFSM {
         uint256 penalty = 2 * salary;
         address payable target = msg.sender == partyA.wallet ? partyB.wallet : partyA.wallet;
         
-        safeTransfer(target, penalty);
+        transferTo(target, penalty);
         emit enforce_non_solicitation();
     }
 
@@ -160,7 +160,7 @@ contract ContractFSM {
         emit transfer_ownership();
     }
 
-    function safeTransfer(address payable recipient, uint256 amount) internal {
+    function transferTo(address payable recipient, uint256 amount) internal {
         (bool success, ) = recipient.call{value: amount}("");
         require(success, "Transfer failed.");
     }

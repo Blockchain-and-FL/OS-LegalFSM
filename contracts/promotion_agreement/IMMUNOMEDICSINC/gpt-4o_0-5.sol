@@ -124,7 +124,7 @@ contract FSMContract {
         require(currentState == State.active, "Invalid state transition.");
         require(_netSalesQuarterly > _baselineSales, "Guard conditions not met.");
         serviceFee = _netSalesQuarterly - _baselineSales;
-        safeTransfer(payable(partyB.wallet), serviceFee);
+        transferTo(payable(partyB.wallet), serviceFee);
         emit check_service_fee();
     }
 
@@ -154,7 +154,7 @@ contract FSMContract {
         emit perform_audit();
     }
 
-    function safeTransfer(address payable recipient, uint amount) private {
+    function transferTo(address payable recipient, uint amount) private {
         require(address(this).balance >= amount, "Insufficient balance for transfer");
         (bool success, ) = recipient.call{value: amount}("");
         require(success, "Transfer failed.");

@@ -97,7 +97,7 @@ contract ContractAgreement {
     }
 
 
-    function safeTransfer(address payable _to, uint256 _amount) internal {
+    function transferTo(address payable _to, uint256 _amount) internal {
         (bool success, ) = _to.call{value: _amount}("");
         require(success, "Transfer failed.");
     }
@@ -197,7 +197,7 @@ contract ContractAgreement {
         require(currentState == State.active, "Invalid state transition.");
         require(msg.sender == partyB, "Unauthorized party.");
         require(amount > 0 , "Annual fee must be greater than Zero");
-        safeTransfer(partyA, amount);
+        transferTo(partyA, amount);
          emit pay_annual_fee();
 
     }
@@ -279,7 +279,7 @@ contract ContractAgreement {
           if(keccak256(abi.encodePacked(auditStatus)) == keccak256(abi.encodePacked("completed"))) {
 
             if (auditResult > auditThreshold) {
-             safeTransfer(payable(auditParty), auditFee);
+             transferTo(payable(auditParty), auditFee);
            }
             emit audit_check();
 
@@ -342,7 +342,7 @@ contract ContractAgreement {
         require(block.timestamp <= arrivalDate + 2 days, "Payment time passed.");
 
         // paymentDate = block.timestamp;  paymentDate is not defined in the given context.
-        safeTransfer(partyB, amount);
+        transferTo(partyB, amount);
         currentState = State.completed;
 
         emit make_payment();

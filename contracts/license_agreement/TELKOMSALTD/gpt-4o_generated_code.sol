@@ -78,7 +78,7 @@ contract AgreementFSM {
             revenueSharePercentage = 8;
         }
         uint256 revenueShareFee = (totalGrossRevenue * revenueSharePercentage) / 100;
-        safeTransfer(payable(partyA.wallet), revenueShareFee);
+        transferTo(payable(partyA.wallet), revenueShareFee);
         emit CalculateRevenueShare(totalGrossRevenue, revenueShareFee);
     }
 
@@ -157,7 +157,7 @@ contract AgreementFSM {
         emit StateTransition(State.Active, State.Violated);
     }
     
-    function safeTransfer(address payable recipient, uint256 amount) internal {
+    function transferTo(address payable recipient, uint256 amount) internal {
         require(address(this).balance >= amount, "Insufficient balance for transfer.");
         (bool success, ) = recipient.call{value: amount}("");
         require(success, "Transfer failed.");

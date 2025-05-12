@@ -79,7 +79,7 @@ contract Agreement {
     }
 
 
-    function safeTransfer(address payable _to, uint256 _amount) internal {
+    function transferTo(address payable _to, uint256 _amount) internal {
         (bool success, ) = _to.call{value: _amount}("");
         require(success, "Transfer failed.");
     }
@@ -172,7 +172,7 @@ contract Agreement {
         require(msg.sender == partyB, "Unauthorized party.");
         require(recommendCheckInput, "Recommendation check failed.");
 
-        safeTransfer(partyA, recommendFee);
+        transferTo(partyA, recommendFee);
        recommendCheck = false;
 
         emit pay_on_success_candidate();
@@ -184,7 +184,7 @@ contract Agreement {
         require(block.timestamp > nextIncomePayDate, "Next income payment date not reached.");
 
         uint256 amountToPay = (_income * payPercentage) / 100;
-        safeTransfer(partyA, amountToPay);
+        transferTo(partyA, amountToPay);
         incomes.push(_income);
         nextIncomePayDate = nextIncomePayDate + 30 days;
 
@@ -198,7 +198,7 @@ contract Agreement {
         require(adFee > seasonAdThreshold, "Ad fee below threshold.");
 
 
-        safeTransfer(partyA, income);
+        transferTo(partyA, income);
         addTotalFee = addTotalFee + adFee;
 
 
