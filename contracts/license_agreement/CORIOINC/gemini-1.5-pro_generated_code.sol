@@ -335,21 +335,6 @@ contract ContractAgreement {
     }
 
 
-        function makePayment(bool checkResult, uint arrivalDate, uint amount) public {
-        require(currentState == State.arrived, "Invalid state transition.");
-        require(msg.sender == partyA, "Unauthorized party.");
-        require(checkResult, "Check result is false.");
-        require(block.timestamp <= arrivalDate + 2 days, "Payment time passed.");
-
-        // paymentDate = block.timestamp;  paymentDate is not defined in the given context.
-        transferTo(partyB, amount);
-        currentState = State.completed;
-
-        emit make_payment();
-        emit StateTransition(State.arrived, State.completed);
-
-
-}
 
 
 }
