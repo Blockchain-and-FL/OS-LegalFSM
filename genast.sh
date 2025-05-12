@@ -11,6 +11,6 @@ solc --ast-compact-json  ./llama3_generated_code.sol > llama3_ast.json
 
 solc --ast-compact-json  ./llama3_generated_code_revised.sol > llama3_ast.json
 
-solc --ast-compact-json  ./gemini-1.5-pro_generated_code.sol > ast.json
+solc --ast-compact-json  ./gemini-1.5-pro_generated_code.sol > gemini_ast.json
 
-solc --ast-compact-json  ./gemini-1.5-pro_generated_code_revised.sol >  ast.json
+solc --ast-compact-json  ./gemini-1.5-pro_generated_code_revised.sol >  gemini_ast.json
