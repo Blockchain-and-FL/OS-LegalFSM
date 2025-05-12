@@ -1,10 +1,4 @@
 {
-  "gpt-4": {
-    "api_base": "https://api.xxxx",
-    "api_key": "sk-xxxxxxxxxxxxxxxxxxx",
-    "temperature": 0,
-    "top_p": 1
-  },
   "gpt-4o": {
     "api_base": "https://api.xxxx",
     "api_key": "sk-xxxxxxxxxxxxxxxxxxx",

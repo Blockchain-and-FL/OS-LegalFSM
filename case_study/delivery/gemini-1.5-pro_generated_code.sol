@@ -29,8 +29,6 @@ contract LogisticsAgreement {
     uint256 public paymentDate;
 
     bool public paid;
-    bool public locked = false;
-
 
 
     constructor(address payable _partyA, address payable _partyB) {
