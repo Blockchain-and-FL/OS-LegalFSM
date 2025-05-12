@@ -1,103 +1,97 @@
-contract initialization:
-    <partyA.name>: "Green Logistics Inc."
-    <partyB.name>: "FastTrack Shipping Co."
-    <partyA.signed>: false,
-    <partyB.signed>: false,
-    <effectiveDate>: "2024-10-27"
-    <endDate>: "2024-11-21"
-    <executionDate>: null
-    <amount>: $8500,
-    <penaltyAmount>: 10% * <amount>,
-    <expectedLoadingDate>: "2024-11-01"
-    <paid>: false
+[contract initialization]:
+    {partyA.name}: "Green Logistics Inc."
+    {partyB.name}: "FastTrack Shipping Co."
+    {effectiveDate}: "2024-10-27"
+    {endDate}: "2024-11-21"
+    {activateDate}: null
+    {amount}: 8500,
+    {penaltyAmount}: 10% * {amount}
+    {expectedLoadingDate}: "2024-11-01"
+    {paid}: false
 
-state transitions:
-on draft:
+[all state transitions]:
+on State.drafted:
     initial: true
-    next_state: active
-    actor: Either Party
-    event: sign_agreement
-    actions:
-        - update <actor.signed> is true
-        - if between <effectiveDate> and <endDate>, both <actor.signed> is true:
-            - update <executionDate> to current block timestamp
+    next_state: State.active
+    event: {activate_contract}
+    guards: between {effectiveDate} and {endDate}
+    actions: update {activateDate} as current block timestamp
 
 
-on active:
-    next_state: goodsLoaded
-    actor: Party A
-    event: load_goods
-    guards: before <expectedLoadingDate>
-    actions: record <loadingDate>
+on State.active:
+    next_state: State.goodsLoaded
+    event: {load_goods}
+    actor: {partyB}
+    guards: before {expectedLoadingDate}
+    actions: record {loadingDate}
 
-on goodsLoaded:
-    next_state: inTransit
-    actor: Party B
-    event: deliver_goods
-    actions: record <departureDate>
+on State.goodsLoaded:
+    next_state: State.inTransit
+    event: {deliver_goods}
+    actor: {partyB}
+    actions: record {departureDate}
 
-on inTransit:
-    next_state: arrived
-    event: confirm_arrival
-    actor: Party B
-    guards: within 5 days after <loadingDate>
-    actions: record <arrivalDate>
+on State.inTransit:
+    next_state: State.arrived
+    event: {confirm_arrival}
+    actor: {partyB}
+    guards: within 5 days after {loadingDate}
+    actions: record {arrivalDate}
 
-on inTransit:
-    next_state: violated
-    event: breach_arrival_time
-    actor: Party B
-    guards: after 5 days of <loadingDate>
-    actions: record <violateDate>
+on State.inTransit:
+    next_state: State.violated
+    event: {breach_arrival}
+    actor: {partyB}
+    guards: after 5 days of {loadingDate}
+    actions: record {violateDate}
 
-on arrived:
-    next_state: terminated
-    actor: Party A
-    event: check_fail
-    input: <goodsCheck>
-    guards: if <goodsCheck> is false
-    actions: record <terminateDate>
+on State.arrived:
+    next_state: State.terminated
+    event: {check_fail}
+    actor: {partyA}
+    params: {goodsCheck}
+    guards: {goodsCheck} is false
+    actions: record {terminateDate}
 
-on arrived:
-    next_state: payment_pending
-    actor: Party A
-    event: check_success
-    input: <goodsCheck>
-    guards: <goodsCheck> is true
-    actions: record <goodsCheckDate>
+on State.arrived:
+    next_state: State.paymentPending
+    event: {check_pass}
+    actor: {partyA}
+    params: {goodsCheck}
+    guards: {goodsCheck} is true
+    actions: record {goodsCheckDate}
 
+on State.paymentPending:
+    next_state: State.completed
+    event: {make_payment}
+    actor: {partyA}
+    guards: {paid} is false and within 15 days after {arrivalDate}
+    actions: update {paid} as true; record {paymentDate}; transfer {amount} to {partyB};
 
-on payment_pending:
-    next_state: completed
-    actor: Party A
-    event: make_payment
-    guards: within 15 days after <arrivalDate>
-    actions: update <paid> is true, record <paymentDate>, transfer <amount> to Party B
-
-on payment_pending:
-    next_state: penalized
-    actor: Party A
-    event: late_payment
-    guards: <paid> is false and within 29 days after <arrivalDate>
-    actions: update <paid> is true, record <paymentDate>, transfer <amount> + <penaltyAmount> to Party B
-
-on payment_pending:
-    next_state: terminated
-    actor: Party A
-    event: breach_late_payment
-    guards: <paid> is false and after 29 days of <arrivalDate>
-    actions: record <terminateDate>
+on State.paymentPending:
+    next_state: State.penalized
+    event: {pay_late}
+    actor: {partyA}
+    guards: ({paid} is false) and (after 15 days of {arrivalDate}) and (before {arrivalDate} + 29 days)
+    actions: update {paid} as true; record {paymentDate}; transfer {amount} + {penaltyAmount} to {partyB};
 
 
-on penalized:
+on State.paymentPending:
+    next_state: State.terminated
+    event: {breach_payment}
+    actor: {partyA}
+    guards: {paid} is false and after 29 days of {arrivalDate}
+    actions: record {terminateDate}
+
+on State.penalized:
     final: true
 
-on completed:
+on State.completed:
     final: true
 
-on violated:
+on State.violated:
     final: true
 
-on terminated:
+on State.terminated:
     final: true
 

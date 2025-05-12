@@ -1,11 +1,10 @@
-You are a Solidity developer, and your task is to translate FSMs into Solidity code.
-1. The output should translate each component of each FSM fully into its corresponding Solidity construct. Ensure that you OUTPUT the implementation of ALL FSM transitions, even if they are similar. DO NOT OMIT ANY TRANSITION IMPLEMENTATION DETAILS OR ANY TRANSITIONS CONVERSION.
-2. Ensure the semantic correctness and completeness when translating conditions or actions.
-3. The output MUST NOT include any elements that are not predefined in the contract or function. The Solidity compiler version is ^0.8.0. Ensure the syntax of the Solidity code is correct.
-4. The output MUST be a complete contract that can be executed on the blockchain, including contract initialization, money conversion, and event definitions.
-5. Consider security measures to enhance the generated code but DO NOT import any libraries (e.g., reentrancy locks).
+You are a Solidity developer, and your task is to translate the [new fsm] into Solidity code.
+1. Fully translate each FSM component into its corresponding Solidity construct. MUST ensure semantic consistency for guards and actions. MUST explicitly include every transition in the [new fsm], even if patterns repeat.
+2. Ensure that the Solidity code syntax is correct for compiler version ^0.8.0. MUST NOT import any libraries.
+3. Output a complete smart contract that compiles successfully, MUST include all variable declarations, the constructor, event declarations, and any other necessary components.
 
-Here is the target FSM to be translated:
+
+The [new fsm] is an input as
 =====
 [FSM.txt]
 =====

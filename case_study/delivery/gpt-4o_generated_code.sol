@@ -1,174 +1,160 @@
 // SPDX-License-Identifier: MIT
 pragma solidity ^0.8.0;
 
-contract FSMContract {
-    enum State { Draft, Active, GoodsLoaded, InTransit, Arrived, PaymentPending, Penalized, Completed, Violated, Terminated }
-    
+contract LogisticsContract {
+    enum State { drafted, active, goodsLoaded, inTransit, arrived, paymentPending, completed, penalized, violated, terminated }
+    State public currentState;
+
     struct Party {
         string name;
         address payable wallet;
-        bool signed;
     }
-    
+
     Party public partyA;
     Party public partyB;
+
     uint256 public effectiveDate;
     uint256 public endDate;
-    uint256 public executionDate;
+    uint256 public activateDate;
+    uint256 public expectedLoadingDate;
+    uint256 public arrivalDate;
     uint256 public loadingDate;
     uint256 public departureDate;
-    uint256 public arrivalDate;
-    uint256 public terminateDate;
+    uint256 public violateDate;
     uint256 public goodsCheckDate;
     uint256 public paymentDate;
-    uint256 public violateDate;
-    uint256 public amount = 8500 ether;  // Assuming the amount is in USD equivalent in ether
-    uint256 public penaltyAmount;        // 10% of amount
-    uint256 public expectedLoadingDate;
+    uint256 public terminateDate;
+
+    uint256 public amount;
+    uint256 public penaltyAmount;
     bool public paid;
-    State public currentState;
 
     event StateTransition(State from, State to);
-    event SignAgreement();
-    event LoadGoods();
-    event DeliverGoods();
-    event ConfirmArrival();
-    event BreachArrivalTime();
-    event CheckFail();
-    event CheckSuccess();
-    event MakePayment();
-    event LatePayment();
-    event BreachLatePayment();
-
-    modifier onlyActor(address actor) {
-        require(msg.sender == actor, "Unauthorized party.");
-        _;
-    }
+    event activate_contract();
+    event load_goods();
+    event deliver_goods();
+    event confirm_arrival();
+    event breach_arrival();
+    event check_fail();
+    event check_pass();
+    event make_payment();
+    event pay_late();
+    event breach_payment();
 
     constructor(address payable _partyAWallet, address payable _partyBWallet) {
-        partyA = Party("Green Logistics Inc.", _partyAWallet, false);
-        partyB = Party("FastTrack Shipping Co.", _partyBWallet, false);
-        effectiveDate = 1730313600; // 2024-10-27
-        endDate = 1732425600;       // 2024-11-21
-        expectedLoadingDate = 1730392800; // 2024-11-01
-        paid = false;
+        partyA = Party("Green Logistics Inc.", _partyAWallet);
+        partyB = Party("FastTrack Shipping Co.", _partyBWallet);
+        effectiveDate = 1730332800; // 2024-10-27
+        endDate = 1732089600; // 2024-11-21
+        expectedLoadingDate = 1730419200; // 2024-11-01
+        amount = 8500 ether;
         penaltyAmount = amount / 10;
-        currentState = State.Draft;
+        paid = false;
+        currentState = State.drafted;
     }
 
-    function signAgreement() public {
-        require(currentState == State.Draft, "Invalid state transition.");
-        if (msg.sender == partyA.wallet) {
-            partyA.signed = true;
-        } else if (msg.sender == partyB.wallet) {
-            partyB.signed = true;
-        } else {
-            revert("Unauthorized party.");
-        }
-        emit SignAgreement();
-
-        if (partyA.signed && partyB.signed && block.timestamp >= effectiveDate && block.timestamp <= endDate) {
-            executionDate = block.timestamp;
-            currentState = State.Active;
-            emit StateTransition(State.Draft, State.Active);
-        }
+    function activateContract() public {
+        require(currentState == State.drafted, "Invalid state transition.");
+        require(block.timestamp >= effectiveDate && block.timestamp <= endDate, "Activation period invalid.");
+        activateDate = block.timestamp;
+        currentState = State.active;
+        emit activate_contract();
+        emit StateTransition(State.drafted, State.active);
     }
 
-    function loadGoods() public onlyActor(partyA.wallet) {
-        require(currentState == State.Active, "Invalid state transition.");
-        require(block.timestamp < expectedLoadingDate, "Loading date has passed.");
+    function loadGoods() public {
+        require(currentState == State.active, "Invalid state transition.");
+        require(msg.sender == partyB.wallet, "Unauthorized party.");
+        require(block.timestamp < expectedLoadingDate, "Loading date passed.");
         loadingDate = block.timestamp;
-        currentState = State.GoodsLoaded;
-        emit LoadGoods();
-        emit StateTransition(State.Active, State.GoodsLoaded);
+        currentState = State.goodsLoaded;
+        emit load_goods();
+        emit StateTransition(State.active, State.goodsLoaded);
     }
 
-    function deliverGoods() public onlyActor(partyB.wallet) {
-        require(currentState == State.GoodsLoaded, "Invalid state transition.");
+    function deliverGoods() public {
+        require(currentState == State.goodsLoaded, "Invalid state transition.");
+        require(msg.sender == partyB.wallet, "Unauthorized party.");
         departureDate = block.timestamp;
-        currentState = State.InTransit;
-        emit DeliverGoods();
-        emit StateTransition(State.GoodsLoaded, State.InTransit);
+        currentState = State.inTransit;
+        emit deliver_goods();
+        emit StateTransition(State.goodsLoaded, State.inTransit);
     }
 
-    function confirmArrival() public onlyActor(partyB.wallet) {
-        require(currentState == State.InTransit, "Invalid state transition.");
-        require(block.timestamp <= loadingDate + 5 days, "Arrival time exceeded.");
+    function confirmArrival() public {
+        require(currentState == State.inTransit, "Invalid state transition.");
+        require(msg.sender == partyB.wallet, "Unauthorized party.");
+        require(block.timestamp <= loadingDate + 5 days, "Arrival confirmation period passed.");
         arrivalDate = block.timestamp;
-        currentState = State.Arrived;
-        emit ConfirmArrival();
-        emit StateTransition(State.InTransit, State.Arrived);
+        currentState = State.arrived;
+        emit confirm_arrival();
+        emit StateTransition(State.inTransit, State.arrived);
     }
 
-    function breachArrivalTime() public onlyActor(partyB.wallet) {
-        require(currentState == State.InTransit, "Invalid state transition.");
-        require(block.timestamp > loadingDate + 5 days, "Time for breach not yet met.");
+    function breachArrival() public {
+        require(currentState == State.inTransit, "Invalid state transition.");
+        require(msg.sender == partyB.wallet, "Unauthorized party.");
+        require(block.timestamp > loadingDate + 5 days, "Breach period not reached.");
         violateDate = block.timestamp;
-        currentState = State.Violated;
-        emit BreachArrivalTime();
-        emit StateTransition(State.InTransit, State.Violated);
+        currentState = State.violated;
+        emit breach_arrival();
+        emit StateTransition(State.inTransit, State.violated);
     }
 
-    function checkFail(bool goodsCheck) public onlyActor(partyA.wallet) {
-        require(currentState == State.Arrived, "Invalid state transition.");
+    function checkFail(bool goodsCheck) public {
+        require(currentState == State.arrived, "Invalid state transition.");
+        require(msg.sender == partyA.wallet, "Unauthorized party.");
         require(!goodsCheck, "Goods check passed.");
         terminateDate = block.timestamp;
-        currentState = State.Terminated;
-        emit CheckFail();
-        emit StateTransition(State.Arrived, State.Terminated);
+        currentState = State.terminated;
+        emit check_fail();
+        emit StateTransition(State.arrived, State.terminated);
     }
 
-    function checkSuccess(bool goodsCheck) public onlyActor(partyA.wallet) {
-        require(currentState == State.Arrived, "Invalid state transition.");
+    function checkPass(bool goodsCheck) public {
+        require(currentState == State.arrived, "Invalid state transition.");
+        require(msg.sender == partyA.wallet, "Unauthorized party.");
         require(goodsCheck, "Goods check failed.");
         goodsCheckDate = block.timestamp;
-        currentState = State.PaymentPending;
-        emit CheckSuccess();
-        emit StateTransition(State.Arrived, State.PaymentPending);
+        currentState = State.paymentPending;
+        emit check_pass();
+        emit StateTransition(State.arrived, State.paymentPending);
     }
 
-    function makePayment() public onlyActor(partyA.wallet) {
-        require(currentState == State.PaymentPending, "Invalid state transition.");
-        require(block.timestamp <= arrivalDate + 15 days, "Payment time exceeded.");
+    function makePayment() public payable {
+        require(currentState == State.paymentPending, "Invalid state transition.");
+        require(msg.sender == partyA.wallet, "Unauthorized party.");
         require(!paid, "Already paid.");
-        
-        paymentDate = block.timestamp;
-        safeTransfer(payable(partyB.wallet), amount);
+        require(block.timestamp <= arrivalDate + 15 days, "Payment period passed.");
         paid = true;
-        currentState = State.Completed;
-        emit MakePayment();
-        emit StateTransition(State.PaymentPending, State.Completed);
-    }
-
-    function latePayment() public onlyActor(partyA.wallet) {
-        require(currentState == State.PaymentPending, "Invalid state transition.");
-        require(block.timestamp <= arrivalDate + 29 days, "Late payment time exceeded.");
-        require(!paid, "Already paid.");
-        
         paymentDate = block.timestamp;
-        safeTransfer(payable(partyB.wallet), amount + penaltyAmount);
-        paid = true;
-        currentState = State.Penalized;
-        emit LatePayment();
-        emit StateTransition(State.PaymentPending, State.Penalized);
+        partyB.wallet.transfer(amount);
+        currentState = State.completed;
+        emit make_payment();
+        emit StateTransition(State.paymentPending, State.completed);
     }
 
-    function breachLatePayment() public onlyActor(partyA.wallet) {
-        require(currentState == State.PaymentPending, "Invalid state transition.");
-        require(block.timestamp > arrivalDate + 29 days, "Time for late payment breach not yet met.");
+    function payLate() public payable {
+        require(currentState == State.paymentPending, "Invalid state transition.");
+        require(msg.sender == partyA.wallet, "Unauthorized party.");
         require(!paid, "Already paid.");
-        
+        require(block.timestamp > arrivalDate + 15 days && block.timestamp < arrivalDate + 29 days, "Late payment period invalid.");
+        paid = true;
+        paymentDate = block.timestamp;
+        partyB.wallet.transfer(amount + penaltyAmount);
+        currentState = State.penalized;
+        emit pay_late();
+        emit StateTransition(State.paymentPending, State.penalized);
+    }
+
+    function breachPayment() public {
+        require(currentState == State.paymentPending, "Invalid state transition.");
+        require(msg.sender == partyA.wallet, "Unauthorized party.");
+        require(!paid, "Already paid.");
+        require(block.timestamp > arrivalDate + 29 days, "Breach payment period not reached.");
         terminateDate = block.timestamp;
-        currentState = State.Terminated;
-        emit BreachLatePayment();
-        emit StateTransition(State.PaymentPending, State.Terminated);
+        currentState = State.terminated;
+        emit breach_payment();
+        emit StateTransition(State.paymentPending, State.terminated);
     }
-
-    function safeTransfer(address payable to, uint256 value) internal {
-        require(address(this).balance >= value, "Insufficient balance for transfer.");
-        (bool success, ) = to.call{value: value}("");
-        require(success, "Transfer failed.");
-    }
-
-    receive() external payable {}
 }

@@ -1,34 +1,34 @@
-You are a Solidity developer, and your task is to translate FSMs into Solidity code.
-1. First, learn conversion from the following <example> provided.
-2. The output should translate each component of each FSM fully into its corresponding Solidity construct. Ensure that you OUTPUT the implementation of ALL FSM transitions, even if they are similar. DO NOT OMIT ANY TRANSITION IMPLEMENTATION DETAILS OR ANY TRANSITIONS CONVERSION.
-3. Ensure the semantic correctness and completeness when translating conditions or actions.
-4. The output MUST NOT include any elements that are not predefined in the contract or function. The Solidity compiler version is ^0.8.0. Ensure the syntax of the Solidity code is correct.
-5. The output MUST be a complete contract that can be executed on the blockchain, including contract initialization, money conversion, and event definitions.
-6. Consider security measures to enhance the generated code but DO NOT import any libraries (e.g., reentrancy locks).
+You are a Solidity developer, and your task is to translate the [new fsm] into Solidity code.
+1. Learn from the following [one-shot example] and apply the same mapping rules. MUST NOT replicate [the corresponding Solidity snippet] from [one-shot example].
+2. Fully translate each FSM component into its corresponding Solidity construct. MUST ensure semantic consistency for guards and actions. MUST explicitly include every transition in the [new fsm], even if patterns repeat.
+3. Ensure that the Solidity code syntax is correct for compiler version ^0.8.0. MUST NOT import any libraries.
+4. Output a complete smart contract that compiles successfully, MUST include all variable declarations, the constructor, event declarations, and any other necessary components.
 
-FSM example:
-on arrived:
-    next_state: completed
-    actor: partyA
-    event: make_payment
-    params: <check>
-    guards: if <check> is true and within 2 days after <arrivalDate>
-    actions: record <PaymentDate>, transfer <amount> to partyB
+A [one-shot example] is illustrated as
+[a state transition example]:
+on State.arrived:
+    next_state: State.completed
+    event: {make_payment}
+    actor: {partyA}
+    params: {check}
+    guards: {check} is true and within 2 days after {arrivalDate}
+    actions: record {paymentDate}; transfer {amount} to {partyB}
 
-corresponding Solidity snippet:
-function makePayment(bool checkResult) public {
+[the corresponding Solidity snippet]:
+function makePayment(bool check) public payable{
         require(currentState == State.arrived, "Invalid state transition.");
         require(msg.sender == partyA.wallet, "Unauthorized party.");
-        require(checkResult, "Check result is false.");
-        require(block.timestamp <= arrivalDate + 2 days, "Payment time passed.");
+        require(check, "Check result is false.");
+        require(block.timestamp > arrivalDate && block.timestamp <= arrivalDate + 2 days, "Payment time passed.");
         paymentDate = block.timestamp;
-        safeTransfer(payable(partyB.wallet), amount);
+        transferTo(payable(partyB.wallet), amount);
         currentState = State.completed;
         emit make_payment();
         emit StateTransition(State.arrived, State.completed);
 }
 
-Here is the target FSM json to be translated:
+
+The [new fsm] is an input as
 =====
 [FSM.txt]
 =====
