@@ -127,7 +127,7 @@ contract ContractFSM {
         emit pde_violation_check();
     }
 
-    function auditRecords(uint auditFee) public {
+    function auditRecords(uint auditFee) public payable {
         require(currentState == State.Active, "Invalid state transition.");
         require(auditErrors, "Audit Errors condition not met.");
 
@@ -160,7 +160,7 @@ contract ContractFSM {
         emit transfer_production();
     }
 
-    function postTerminationRoyalty(uint _salesRoyalty, uint[] memory _salePercentages) public onlyActor(partyA.wallet) {
+    function postTerminationRoyalty(uint _salesRoyalty, uint[] memory _salePercentages) public onlyActor(partyA.wallet) payable {
         require(currentState == State.Terminated, "Invalid state transition.");
 
         salePercentages = _salePercentages;

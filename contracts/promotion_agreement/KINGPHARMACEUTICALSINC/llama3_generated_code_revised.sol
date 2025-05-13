@@ -137,7 +137,7 @@ contract Agreement {
         }
     }
 
-    function auditRecords(uint auditFee) public {
+    function auditRecords(uint auditFee) publi cpayable {
         require(currentState == State.active, "Invalid state transition.");
         require(auditErrors, "No audit errors.");
         violationDetails = "Audit discrepancies over 5%";
@@ -163,7 +163,7 @@ contract Agreement {
         emit transfer_production();
     }
 
-    function postTerminationRoyalty(uint salesRoyalty, uint[] memory _salePercentages) public {
+    function postTerminationRoyalty(uint salesRoyalty, uint[] memory _salePercentages) public payable {
         require(currentState == State.terminated, "Invalid state transition.");
         require(msg.sender == partyA, "Unauthorized party.");
         salePercentages = _salePercentages;

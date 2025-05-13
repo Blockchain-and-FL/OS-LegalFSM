@@ -136,7 +136,7 @@ contract LicenseAgreement {
     }
 
 
-    function auditRecords(uint256 auditFee) public {
+    function auditRecords(uint256 auditFee) public payable {
         require(currentState == State.active, "Invalid state transition.");
         require(msg.sender == partyA.wallet || msg.sender == partyB.wallet, "Unauthorized party.");
         require(auditErrors, "No audit errors reported.");
@@ -167,7 +167,7 @@ contract LicenseAgreement {
     }
 
 
-    function postTerminationRoyalty(uint256 _salesRoyalty, uint256[2] memory _salePercentages) public {
+    function postTerminationRoyalty(uint256 _salesRoyalty, uint256[2] memory _salePercentages) public payable {
         require(currentState == State.terminated, "Invalid state transition.");
         require(msg.sender == partyA.wallet, "Unauthorized party.");
 

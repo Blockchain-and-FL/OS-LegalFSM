@@ -138,7 +138,7 @@ contract FSMContract {
         emit StateTransition(State.Active, State.Violated);
     }
 
-    function auditRecords(uint auditFee) public onlyParties {
+    function auditRecords(uint auditFee) public onlyParties payable {
         require(currentState == State.Active, "Invalid state transition.");
         require(auditErrors, "No audit errors to address.");
         
@@ -168,7 +168,7 @@ contract FSMContract {
         emit TransferProduction();
     }
 
-    function postTerminationRoyalty(uint _salesRoyalty, uint[] memory _salePercentages) public onlyPartyA {
+    function postTerminationRoyalty(uint _salesRoyalty, uint[] memory _salePercentages) public onlyPartyA payable {
         require(currentState == State.Terminated, "Invalid state transition.");
         
         salePercentages = _salePercentages;

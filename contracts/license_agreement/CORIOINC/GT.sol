@@ -190,7 +190,7 @@ contract ContractAgreement {
     }
 
 
-    function payAnnualFee(uint256 amount) public {
+    function payAnnualFee(uint256 amount) public payable {
         require(currentState == State.active, "Invalid state transition.");
         require(msg.sender == partyB, "Unauthorized party.");
         require(amount > 0 , "Annual fee must be greater than Zero");
@@ -256,7 +256,7 @@ contract ContractAgreement {
         }
     }
 
-     function auditCheck(string memory auditStatus, address _auditParty, uint256 auditResult, uint256 auditFee) public {
+     function auditCheck(string memory auditStatus, address _auditParty, uint256 auditResult, uint256 auditFee) public payable {
         uint256 endDate = getEndDate();
         require(currentState == State.active, "Invalid state transition.");
         require(block.timestamp > endDate + 3 *365 days && auditParty != address(0), "Conditions not met");

@@ -115,7 +115,7 @@ contract FSMContract {
         emit PdeViolationCheck();
     }
 
-    function auditRecords(uint256 auditFee) public onlyParty {
+    function auditRecords(uint256 auditFee) public onlyParty payable {
         require(currentState == State.Active, "Invalid state transition.");
         require(auditErrors, "No audit errors.");
         violationDetails = "Audit discrepancies over 5%";
@@ -141,7 +141,7 @@ contract FSMContract {
         emit TransferProduction();
     }
 
-    function postTerminationRoyalty(uint256 _salesRoyalty, uint256[] memory _salePercentages) public {
+    function postTerminationRoyalty(uint256 _salesRoyalty, uint256[] memory _salePercentages) public payable {
         require(currentState == State.Terminated, "Invalid state transition.");
         require(msg.sender == partyA.wallet, "Unauthorized party.");
         salePercentages = _salePercentages;

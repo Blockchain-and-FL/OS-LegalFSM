@@ -1,144 +1,146 @@
-contract initialization:
-    <Licensor.name>: "LicensorCorp"
-    <Licensee.name>: "LicenseeInc"
-    <Licensor.signed>: false
-    <Licensee.signed>: false
-    <signDate>: null
-    <effectiveDate>: null
-    <initialTerm>: 10 * 365 days
-    <patentExpiryDate>: null
-    <endDate>: null
-    <royaltyRates>: { "<$10M": 7%, "$10M-$20M": 8%, "$20M-$30M": 9%, ">$30M": 10% }
-    <controlChangeLicensor>: false
-    <controlChangeLicensee>: false
-    <terminationNotice>: false
-    <terminationDate>: null
-    <marketAuthorizationTransfer>: false
-    <auditRequestedDate>: null
-    <audited>: false
-    <breachDetails>: ""
-    <breachDate>: null
-    <isTerminated>: false
-    <allowSellRemain>: true
+[contract initialization]:
+    {Licensor.name}: "LicensorCorp"
+    {Licensee.name}: "LicenseeInc"
+    {Licensor.signed}: false
+    {Licensee.signed}: false
+    {signDate}: null
+    {effectiveDate}: null
+    {initialTerm}: 10 * 365 days
+    {patentExpiryDate}: null
+    {endDate}: null
+    {royaltyRates}: { "<$10M": 7%, "$10M-$20M": 8%, "$20M-$30M": 9%, ">$30M": 10% }
+    {controlChangeLicensor}: false
+    {controlChangeLicensee}: false
+    {terminationNotice}: false
+    {terminationDate}: null
+    {marketAuthorizationTransfer}: false
+    {auditRequestedDate}: null
+    {audited}: false
+    {breachDetails}: ""
+    {breachDate}: null
+    {isTerminated}: false
+    {allowSellRemain}: true
 
-on draft:
+[all state transitions]:
+on drafted:
     initial: true
     next_state: active
-    actor: Either Party
-    event: sign_contract
+    actor: {Licensee} or {Licensor}
+    event: {sign_contract}
     actions:
-        - update <Licensor.signed> to true if actor is <Licensor.name>
-        - update <Licensee.signed> to true if actor is <Licensee.name>
-        - if both <Licensor.signed> and <Licensee.signed>:
-            - record <signDate>
-            - update <effectiveDate> as <signDate>
-            - update <endDate> as <effectiveDate> + <initialTerm>
+        update {Licensor.signed} to true if current actor is {Licensor };
+        update {Licensee.signed} to true if current actor is {Licensee};
+        if both {Licensor.signed} and {Licensee.signed}:
+            record {signDate};
+            update {effectiveDate} as {signDate};
+            update {endDate} as {effectiveDate} + {initialTerm};
 
 on active:
     event: set_patent_expiry
-    actor: Licensee
-    input: <<patentExpiryDate>>
+    actor: {Licensee}
+    params: {patentExpiryDate}
     actions:
-        - update <patentExpiryDate>
-        - update <endDate> as max(<endDate>, <patentExpiryDate>)
+        update {patentExpiryDate};
+        update {endDate} as max({endDate}, {patentExpiryDate});
 
 on active:
     next_state: terminated
-    event: auto_terminate_agreement
-    actor: either party
-    guards: after <endDate>
+    event: {auto_terminate_agreement}
+    actor: {Licensee} or {Licensor}
+    guards: after {endDate}
     actions:
-        - record <terminationDate>
-        - update <isTerminated> as true
+        record {terminationDate};
+        update {isTerminated} as true;
 
 on active:
-    event: change_of_control
-    actor: Either Party
-    input: <controlChangeParty>
-    guards: <controlChangeParty> is Licensor or Licensee
+    event: {change_of_control}
+    actor: {Licensee} or {Licensor}
+    params: {controlChangeParty}
+    guards: {controlChangeParty} is {Licensor} or {Licensee}
     actions:
-        - if <controlChangeParty> is <Licensor.name>:
-            - update <controlChangeLicensor> as true
-            - Licensee has right to terminate
-        - if <controlChangeParty> is <Licensee.name>:
-            - update <controlChangeLicensee> as true
-            - transit to terminated
-            - update <isTerminated> as true
-            - record <terminationDate>
+        if {controlChangeParty} is {Licensor.name}:
+            update {controlChangeLicensor} as true;
+            {Licensee} has right to terminate;
+        if {controlChangeParty} is {Licensee.name}:
+            update {controlChangeLicensee} as true;
+            transit to terminated;
+            update {isTerminated} as true;
+            record {terminationDate};
 
 on active:
-    event: pay_royalty
-    actor: Licensee
-    input: <annualNetSales>
+    event: {pay_royalty}
+    actor: {Licensee}
+    params: {annualNetSales}
     actions:
-        - calculate royalty based on <royaltyRates>
-        - transfer royalty to Licensor
+        calculate {royalty} based on {royaltyRates};
+        transfer {royalty} to {Licensor};
 
 on active:
-    event: notify_termination
-    actor: Either Party
-    guards: before <endDate>
-    actions: record <terminationNoticeDate>
+    event: {notify_termination}
+    actor: {Licensee} or {Licensor}
+    guards: before {endDate}
+    actions: record {terminationNoticeDate};
 
 on active:
     next_state: terminated
-    event: terminate_contract
-    guards: <terminationNoticeDate> is not null
+    event: {terminate_contract}
+    guards: {terminationNoticeDate} is not null
     actions:
-        - record <terminationDate>
-        - update <isTerminated> as true
+        record {terminationDate};
+        update {isTerminated} as true;
 
 on terminated:
-    event: sell_remaining_stock
-    actor: Licensee
+    event: {sell_remaining_stock}
+    actor: {Licensee}
     actions:
-        if within 6 months after <terminationDate>:
-            - update <allowSellRemain> as true
-        if after <terminationDate> + 6 months:
-            - update <allowSellRemain> as false
+        if within 6 months after {terminationDate}:
+            update {allowSellRemain} as true;
+        if after {terminationDate} + 6 months:
+            update {allowSellRemain} as false;
 
 on terminated:
-    event: transfer_market_authorization
-    actor: Licensee
-    guards: within 90 days after <terminationDate>
+    event: {transfer_market_authorization}
+    actor: {Licensee}
+    guards: within 90 days after {terminationDate}
     actions:
-        - update <marketAuthorizationTransfer> as true
+        update {marketAuthorizationTransfer} as true;
 
 on active:
-    event: request_audit
-    actor: Licensor
-    guards: before (10 years + <endDate>)
-    actions: record <auditRequestedDate>
+    event: {request_audit}
+    actor: {Licensor}
+    guards: before (10 years + {endDate})
+    actions: record {auditRequestedDate};
 
 on active:
-    event: complete_audit
-    actor: Licensor
-    guards: <auditRequestedDate> is not null
-    actions: update <audited> as true
+    event: {complete_audit}
+    actor: {Licensor}
+    guards: {auditRequestedDate} is not null
+    actions: update {audited} as true;
 
 on active:
-    event: breach_contract
-    actor: Either Party
-    input: <breachType>
+    event: {breach_contract}
+    actor: {Licensee} or {Licensor}
+    params: {breachType}
     actions:
-        - record <breachDate>
-        - record <breachParty>
-        - update <breachDetails> to <breachType>
+        record {breachDate};
+        record {breachParty};
+        update {breachDetails} to {breachType};
 
 on active:
-    event: remedy_breach
-    actor: <breachParty>
-    guards: within 60 days of <breachDate>
-    actions: clear <breachDetails>, reset <breachParty> as null
+    event: {remedy_breach}
+    actor: {breachParty}
+    guards: within 60 days of {breachDate}
+    actions: clear {breachDetails}, reset {breachParty} as null;
 
 on active:
     next_state: violated
-    event: breach_unremedied
-    guards: after 60 days of <breachDate> and <breachDetails> is not cleared
-    actions: update <isTerminated> as true
+    event: {breach_unremedied}
+    guards: after 60 days of {breachDate} and {breachDetails} is not cleared
+    actions: update {isTerminated} as true;
 
 on terminated:
     final: true
 
 on violated:
     final: true
+
