@@ -1,0 +1,4 @@
+Model,BLEU-1_avg,ROUGE-1_avg,ROUGE-L_avg
+gemini-1-5-pro,0.9269,0.9261,0.9215
+gpt-4o,0.8037,0.8024,0.7911
+llama3,0.8327,0.8087,0.7908

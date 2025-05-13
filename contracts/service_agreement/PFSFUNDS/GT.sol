@@ -38,9 +38,11 @@ contract FSMContract {
     event StateTransition(State from, State to);
 
     // Initial setup in constructor
-    constructor(address _partyAWallet, address _partyBWallet, address payable _regulatoryAgency) {
-        partyA = Party("Trust", _partyAWallet, false);
-        partyB = Party("Adviser", _partyBWallet, false);
+    constructor(address _partyA, address _partyB, address payable _regulatoryAgency) {
+        partyA.name = "Trust";
+        partyB.name = "Adviser";
+        partyA.wallet = _partyA;
+        partyB.wallet = _partyB;
         regulatoryAgency = _regulatoryAgency;
         executionDate = 1592956800;  // "2020-06-24" in Unix timestamp
         effectivePeriod = 2 * 365 days;

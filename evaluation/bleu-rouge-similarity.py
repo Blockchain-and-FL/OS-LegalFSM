@@ -4,9 +4,10 @@ import nltk
 from nltk.translate.bleu_score import sentence_bleu, SmoothingFunction
 from rouge import Rouge
 import re
-nltk.download('punkt')
+# nltk.download('punkt')
 
-
+nltk.download('punkt', force=True)
+nltk.download('punkt_tab')
 def remove_comments_and_empty_lines(solidity_code: str) -> str:
     # 去除单行注释
     solidity_code = re.sub(r'//.*', '', solidity_code)
@@ -138,7 +139,7 @@ if __name__ == "__main__":
     results = process_directory(base_dir)
 
     # Output to a CSV file
-    output_csv = 'bleu_rouge_funcs_similarity_results_new2.csv'
+    output_csv = 'bleu_rouge_funcs_similarity_results_new3.csv'
     write_results_to_csv(results, output_csv)
 
     print(f"Results saved to {output_csv}")

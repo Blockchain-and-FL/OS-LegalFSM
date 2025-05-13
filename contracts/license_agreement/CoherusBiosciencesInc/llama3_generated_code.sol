@@ -1,7 +1,7 @@
 pragma solidity ^0.8.0;
 
 contract Agreement {
-    enum State { draft, active, terminated, violated }
+    enum State { drafted, active, terminated, violated }
 
     address public partyA;
     address public partyB;
@@ -58,11 +58,11 @@ contract Agreement {
         royaltyRatePreSale = 10;
         royaltyRatePostSale = 15;
         costPrice = 500;
-        currentState = State.draft;
+        currentState = State.drafted;
     }
 
     function signAgreement() public {
-        require(currentState == State.draft, "Invalid state transition.");
+        require(currentState == State.drafted, "Invalid state transition.");
         require(msg.sender == partyA || msg.sender == partyB, "Unauthorized party.");
         if (msg.sender == partyA) {
             partyASigned = true;
@@ -74,7 +74,7 @@ contract Agreement {
             uint endDate = executionDate + effectivePeriod;
         }
         emit sign_agreement();
-        emit StateTransition(State.draft, State.active);
+        emit StateTransition(State.drafted, State.active);
         currentState = State.active;
     }
 

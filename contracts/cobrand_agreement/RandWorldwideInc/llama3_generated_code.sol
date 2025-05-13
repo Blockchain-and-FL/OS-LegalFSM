@@ -13,7 +13,6 @@ contract Agreement {
     uint public executionDate;
     uint public effectivePeriod;
     uint public endDate;
-    uint public endDate;
     bool public isRenewed;
     uint public renewPeriod;
     uint public terminationNoticePeriod;

@@ -15,7 +15,7 @@ contract MultiPartyAgreementFSM {
     Party public partyB;
 
     // Contract states
-    enum State { Draft, Active, Terminated, Violated }
+    enum State { drafted, active, terminated, violated }
     State public currentState;
 
     // Timestamps and durations
@@ -67,10 +67,12 @@ contract MultiPartyAgreementFSM {
     event HandleInventory();
     event PoachEmployee();
 
-    constructor(address _partyA, string memory _nameA, address _partyB, string memory _nameB) {
-        partyA = Party(_nameA, _partyA, false);
-        partyB = Party(_nameB, _partyB, false);
-        currentState = State.Draft;
+    constructor(address _partyA, address _partyB) {
+        partyA.name = "Bioeq IP AG";
+        partyB.name = "Coherus BioSciences, Inc.";
+        partyA.wallet=_partyA;
+        partyB.wallet=_partyB;
+        currentState = State.drafted;
         executionDate = 1572652800; // 2019-11-02
         effectivePeriod = 5 * 365 days;
         terminationNoticePeriod = 18 * 30 days;
@@ -79,19 +81,18 @@ contract MultiPartyAgreementFSM {
         royaltyRatePostSale = 15;
         biologicsLicense = _partyB;
         costPrice = 500;
+        IPRightsOwner=partyA.name;
     }
 
-    modifier onlyInState(State _state) {
-        require(currentState == _state, "Invalid state transition.");
-        _;
+    function transferTo(address payable _to, uint256 _amount) internal {
+        require(address(this).balance >= _amount,"Insufficient balance");
+        (bool success, ) = _to.call{value: _amount}("");
+        require(success, "Transfer failed.");
     }
 
-    modifier onlyParty() {
-        require(msg.sender == partyA.wallet || msg.sender == partyB.wallet, "Unauthorized actor.");
-        _;
-    }
-
-    function signAgreement() external onlyInState(State.Draft) onlyParty {
+    function signAgreement() public {
+        require(currentState == State.drafted, "Invalid state transition.");
+        require(msg.sender == partyA.wallet || msg.sender == partyB.wallet, "Unauthorized party.");
         if (msg.sender == partyA.wallet) {
             partyA.signed = true;
         } else if (msg.sender == partyB.wallet) {
@@ -102,12 +103,13 @@ contract MultiPartyAgreementFSM {
 
         if (partyA.signed && partyB.signed) {
             signDate = block.timestamp;
-            currentState = State.Active;
-            emit StateTransition(State.Draft, State.Active);
+            currentState = State.active;
+            emit StateTransition(State.drafted, State.active);
         }
     }
 
-    function recordFirstSale() external onlyInState(State.Active) {
+    function recordFirstSale() public {
+        require(currentState == State.active, "Invalid state transition.");
         require(msg.sender == partyB.wallet, "Unauthorized actor.");
         require(block.timestamp <= (executionDate + effectivePeriod), "Outside effective period.");
         require(firstSaleDate == 0, "First sale already recorded.");
@@ -116,7 +118,8 @@ contract MultiPartyAgreementFSM {
         emit RecordFirstSale();
     }
 
-    function checkMarketShare(uint marketShare) external onlyInState(State.Active) {
+    function checkMarketShare(uint marketShare) public {
+        require(currentState == State.active, "Invalid state transition.");
         require(msg.sender == partyA.wallet, "Unauthorized actor.");
         require(block.timestamp > firstSaleDate, "First sale not yet conducted.");
         if (marketShare < marketShareRequirement && remedyDate != 0) {
@@ -127,38 +130,43 @@ contract MultiPartyAgreementFSM {
         emit CheckMarketShare();
     }
 
-    function checkRemedyPeriod(uint marketShare) external onlyInState(State.Active) {
+    function checkRemedyPeriod(uint marketShare) public {
+        require(currentState == State.active, "Invalid state transition.");
         require(msg.sender == partyA.wallet, "Unauthorized actor.");
         require(block.timestamp > remedyDate + 3 *30 days, "Remedy period not completed.");
-        require(marketShare < marketShareRequirement, "Market share requirement met.");
-        terminationDate = block.timestamp;
-        isTerminated = true;
-        currentState = State.Terminated;
+        if (marketShare < marketShareRequirement) {
+            terminationDate = block.timestamp;
+            isTerminated = true;
+            currentState = State.terminated;
+            emit StateTransition(State.active, State.terminated);
+        }
         emit CheckRemedyPeriod();
-        emit StateTransition(State.Active, State.Terminated);
     }
 
-    function sellCompetitiveProduct(bool competitiveProductSold) external onlyInState(State.Active) {
+    function sellCompetitiveProduct(bool competitiveProductSold) public {
+        require(currentState == State.active, "Invalid state transition.");
         require(msg.sender == partyB.wallet, "Unauthorized actor.");
         require(competitiveProductSold, "Competitive product not sold.");
         isTerminated = true;
         terminationDate = block.timestamp;
-        currentState = State.Terminated;
+        currentState = State.terminated;
         emit SellCompetitiveProduct();
-        emit StateTransition(State.Active, State.Terminated);
+        emit StateTransition(State.active, State.terminated);
     }
 
-    function changeControl(bool controlChanged, bool newIsCompetitor) external onlyInState(State.Active) {
+    function changeControl(bool controlChanged, bool newIsCompetitor) public {
+        require(currentState == State.active, "Invalid state transition.");
         require(msg.sender == partyB.wallet, "Unauthorized actor.");
         require(controlChanged && newIsCompetitor, "Control change or competitor status unmet.");
         isTerminated = true;
         terminationDate = block.timestamp;
-        currentState = State.Terminated;
+        currentState = State.terminated;
         emit ChangeControl();
-        emit StateTransition(State.Active, State.Terminated);
+        emit StateTransition(State.active, State.terminated);
     }
 
-    function payRoyalty(uint saleAmount) external onlyInState(State.Active) {
+    function payRoyalty(uint saleAmount) public {
+        require(currentState == State.active, "Invalid state transition.");
         require(msg.sender == partyB.wallet, "Unauthorized actor.");
         require(block.timestamp > executionDate, "Cannot pay royalty yet.");
         uint royalty;
@@ -168,11 +176,12 @@ contract MultiPartyAgreementFSM {
         } else {
             royalty = (saleAmount * royaltyRatePostSale) / 100;
         }
-        payable(partyA.wallet).transfer(royalty);
+        transferTo(payable(partyA.wallet),royalty);
         emit PayRoyalty();
     }
 
-    function conductAudit() external onlyInState(State.Active) {
+    function conductAudit() public {
+        require(currentState == State.active, "Invalid state transition.");
         require(msg.sender == partyA.wallet, "Unauthorized actor.");
         require(block.timestamp > executionDate, "Audit not permissible.");
         require(block.timestamp <= (executionDate + effectivePeriod), "Audit outside effective period.");
@@ -180,7 +189,9 @@ contract MultiPartyAgreementFSM {
         emit ConductAudit();
     }
 
-    function createJointInvention() external onlyInState(State.Active) onlyParty {
+    function createJointInvention() public  {
+        require(currentState == State.active, "Invalid state transition.");
+        require(msg.sender == partyA.wallet || msg.sender == partyB.wallet, "Unauthorized party.");
         require(block.timestamp > executionDate, "Joint invention not permissible.");
         require(block.timestamp <= (executionDate + effectivePeriod), "Outside effective period.");
         jointInventions = true;
@@ -188,7 +199,8 @@ contract MultiPartyAgreementFSM {
         emit CreateJointInvention();
     }
 
-    function grantTrademarkLicense() external onlyInState(State.Terminated) {
+    function grantTrademarkLicense() public {
+        require(currentState == State.terminated, "Invalid state transition.");
         require(msg.sender == partyB.wallet, "Unauthorized actor.");
         require(isTerminated, "Agreement not terminated.");
         require(!trademarkLicenseGranted, "Trademark license already granted.");
@@ -196,31 +208,36 @@ contract MultiPartyAgreementFSM {
         emit GrantTrademarkLicense();
     }
 
-    function notifyTermination() external onlyInState(State.Active) onlyParty {
+    function notifyTermination() public {
+        require(currentState == State.active, "Invalid state transition.");
+        require(msg.sender == partyA.wallet || msg.sender == partyB.wallet, "Unauthorized party.");
         require(block.timestamp < (terminationNoticePeriod + terminationDate), "Outside termination notice period.");
         require(block.timestamp > firstSaleDate + 12 * 30 days, "12-month requirement unmet.");
         terminationNoticeDate = block.timestamp;
         emit NotifyTermination();
     }
 
-    function terminateAgreement() external onlyInState(State.Active) {
+    function terminateAgreement() public {
+        require(currentState == State.active, "Invalid state transition.");
         require(block.timestamp < (executionDate + effectivePeriod), "Past agreement period.");
         require(terminationNoticeDate != 0, "Termination notice not yet recorded.");
         terminationDate = block.timestamp;
         isTerminated = true;
-        currentState = State.Terminated;
+        currentState = State.terminated;
         emit TerminateAgreement();
-        emit StateTransition(State.Active, State.Terminated);
+        emit StateTransition(State.active, State.terminated);
     }
 
-    function transferBiologicsLicense() external onlyInState(State.Terminated) {
+    function transferBiologicsLicense() public {
+        require(currentState == State.terminated, "Invalid state transition.");
         require(msg.sender == partyB.wallet, "Unauthorized actor.");
         require(block.timestamp <= terminationDate + 30 days, "Past biologics license transfer period.");
         biologicsLicense = partyA.wallet;
         emit TransferBiologicsLicense();
     }
 
-    function handleInventory(string memory inventoryDecision, uint inventoryQuantity) external onlyInState(State.Terminated) {
+    function handleInventory(string memory inventoryDecision, uint inventoryQuantity) public {
+        require(currentState == State.terminated, "Invalid state transition.");
         require(msg.sender == partyB.wallet, "Unauthorized actor.");
 
         if (block.timestamp <= terminationDate + 45 days) {
@@ -228,24 +245,22 @@ contract MultiPartyAgreementFSM {
                 //
             } else if (keccak256(abi.encodePacked(inventoryDecision)) == keccak256("transfer")) {
                 uint transferAmount = inventoryQuantity * costPrice;
-                payable(partyA.wallet).transfer(transferAmount);
+                transferTo(payable(partyA.wallet),transferAmount);
             }
         }
         emit HandleInventory();
     }
 
-    function poachEmployee(bool isHiredEmployee) external onlyParty {
-        require(currentState == State.Active || currentState == State.Violated, "Invalid state for poaching.");
+    function poachEmployee(bool isHiredEmployee) public {
+        require(currentState == State.active, "Invalid state for poaching.");
+        require(msg.sender == partyA.wallet || msg.sender == partyB.wallet, "Unauthorized party.");
         require(block.timestamp <= executionDate + 8 * 365 days, "No-poach clause period expired.");
         require(isHiredEmployee, "No employee poached.");
         violationDate = block.timestamp;
         violationDetails = "Violation of no-poach clause";
-        currentState = State.Violated;
+        currentState = State.violated;
         emit PoachEmployee();
-        emit StateTransition(State.Active, State.Violated);
+        emit StateTransition(State.active, State.violated);
     }
 
-
-    receive() external payable {}
-    fallback() external payable {}
 }

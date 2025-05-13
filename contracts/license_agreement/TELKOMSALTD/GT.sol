@@ -14,16 +14,15 @@ contract AgreementFSM {
 
     Party partyA;
     Party partyB;
-    address owner;
 
     uint256 public terminationNoticePeriod = 30 days;
-    uint256 public revenueSharePercentage = 10;
-    bool public maintenanceStatus = true;
+    uint256 public revenueSharePercentage;
+    bool public maintenanceStatus;
     bool public isTerminated;
     bool public isViolated;
     uint256 public procurementPercentage;
     uint256 public signDate;
-    uint256 public executionDate = 1364688000; // timestamp for 2013-03-31
+    uint256 public executionDate;
     uint256 public terminationNoticeDate;
     uint256 public terminationDate;
     uint256 public sourceCodeAccessDate;
@@ -45,8 +44,13 @@ contract AgreementFSM {
     event StateTransition(State from, State to);
 
     constructor(address _partyA, address _partyB) {
-        partyA = Party("SAP AFRICA", _partyA, false);
-        partyB = Party("TELKOM", _partyB, false);
+        partyA.name = "SAP AFRICA";
+        partyB.name = "TELKOM";
+        partyA.wallet = _partyA;
+        partyB.wallet = _partyB;
+        executionDate = 1364774400; // "2013-03-31"
+        revenueSharePercentage = 10; // 10%
+        maintenanceStatus = true;
         currentState = State.draft;
     }
 
@@ -66,7 +70,7 @@ contract AgreementFSM {
         emit SignAgreement();
     }
 
-    function calculateRevenueShare(uint256 totalGrossRevenue, uint256 _procurementPercentage) public {
+    function calculateRevenueShare(uint256 totalGrossRevenue, uint256 _procurementPercentage) public payable {
         require(currentState == State.active, "Invalid state transition.");
         require(msg.sender == partyB.wallet, "Unauthorized party.");
         procurementPercentage = _procurementPercentage;

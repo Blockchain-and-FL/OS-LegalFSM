@@ -1,85 +1,86 @@
-contract initialization:
-    <partyA.name>: "Dassault Systemes"
-    <partyB.name>: "PlanetCAD"
-    <partyA.signed>: false
-    <partyB.signed>: false
-    <executionDate>: "2000-11-14"
-    <effectivePeriod>: 3 * 365 days
-    <endDate>: null
-    <isRenewed>: false
-    <renewPeriod>: 12 * 30 days
-    <terminationNoticePeriod>: 180 days
-    <terminationNoticeDate>: null
-    <terminationDate>: null
-    <isTerminated>: false
-    <hostingParty>: partyA
-    <lastAuditDate>: null
+[contract initialization]:
+    {partyA.name}: "Dassault Systemes"
+    {partyB.name}: "PlanetCAD"
+    {partyA.signed}: false
+    {partyB.signed}: false
+    {executionDate}: "2000-11-14"
+    {effectivePeriod}: 3 * 365 days
+    {endDate}: null
+    {isRenewed}: false
+    {renewPeriod}: 12 * 30 days
+    {terminationNoticePeriod}: 180 days
+    {terminationNoticeDate}: null
+    {terminationDate}: null
+    {isTerminated}: false
+    {hostingParty}: {partyA}
+    {lastAuditDate}: null
 
 
-on draft:
+[all state transitions]:
+on State.drafted:
     initial: true
-    next_state: active
-    actor: Either Party
-    event: sign_agreement
+    next_state: State.active
+    actor: {partyA} or {partyB}
+    event: {sign_agreement}
     actions:
-        - update <partyA.signed> to true if current actor is <partyA.name>
-        - update <partyB.signed> to true if current actor is <partyB.name>
-        - if both <partyA.signed> and <partyB.signed>:
-            - update <endDate> as <executionDate> + <effectivePeriod>
+         update {partyA.signed} to true if current actor is {partyA};
+         update {partyB.signed} to true if current actor is {partyB};
+         if both {partyA.signed} and {partyB.signed}:
+             update {endDate} as {executionDate} + {effectivePeriod};
 
-on active:
-    event: notify_termination
-    actor: Either Party
-    guards: before <endDate> - <terminationNoticePeriod>
+on State.active:
+    event: {notify_termination}
+    actor: {partyA} or {partyB}
+    guards: before {endDate}  {terminationNoticePeriod}
     actions:
-        - update <terminationNoticeDate> to current block timestamp
+         update {terminationNoticeDate} as current block timestamp;
 
-on active:
-    next_state: terminated
-    event: terminate_agreement
-    guards: before <endDate> and <terminationNoticeDate> is not null
+on State.active:
+    next_state: State.terminated
+    event: {terminate_agreement}
+    guards: before {endDate} and {terminationNoticeDate} is not null
     actions:
-        -  record <terminationDate>
-        - update <isTerminated> to true
+         record {terminationDate};
+         update {isTerminated} to true;
 
-on active:
-    event: contract_renewed
-    guards: after <endDate> and <isTerminated> is false
+on State.active:
+    event: {contract_renewed}
+    guards: after {endDate} and {isTerminated} is false
     actions:
-        - update <executionDate> to current block timestamp
-        - update <isRenewed> to true
+         update {executionDate} as current block timestamp;
+         update {isRenewed} as true;
 
-on active:
-    event: revenue_distribution
-    actor: Either Party
-    input: <hostingParty>, <revenueShareForA>, <revenueShareForB>, <revenue>
-    guards: <hostingParty> in ['PlanetCAD', 'Dassault Systemes'] and current actor is <hostingParty>
+on State.active:
+    event: {revenue_distribution}
+    actor: {partyA} or {partyB}
+    params: {hostingParty}, {revenueShareForA}, {revenueShareForB}, {revenue}
+    guards: {hostingParty} in ['PlanetCAD', 'Dassault Systemes'] and current actor is {hostingParty}
     actions:
-        - update revenue share <revenueShareForA>, <revenueShareForB>
-        - transfer <revenueShareForA> * <revenue> to partyA
-        - transfer <revenueShareForB> * <revenue> to partyB
+         update revenue share {revenueShareForA}, {revenueShareForB};
+         transfer {revenueShareForA} * {revenue} to {partyA};
+         transfer {revenueShareForB} * {revenue} to {partyB};
 
 
-on active:
-    next_state: violated
-    event: approve_mark_usage
-    actor: Either Party
-    input: <Purpose>
-    guards: Purpose not in ['Advertising', 'Marketing', 'Promotion', 'Sale'] and <isTerminated> == False
+on State.active:
+    next_state: State.violated
+    event: {approve_mark_usage}
+    actor: {partyA} or {partyB}
+    params: {Purpose}
+    guards: Purpose not in ['Advertising', 'Marketing', 'Promotion', 'Sale'] and {isTerminated} == False
     actions:
-        - disapprove mark usage
+         disapprove mark usage;
 
-on active:
-    event: audit_request
-    actor: Either Party
-    input: <Audit_Request>
-    guards: <Audit_Request> == True and (after <lastAuditDate> + 365 days or <lastAuditDate> is null)
+on State.active:
+    event: {audit_request}
+    actor: {partyA} or {partyB}
+    params: {Audit_Request}
+    guards: {Audit_Request} == True and (after {lastAuditDate} + 365 days or {lastAuditDate} is null)
     actions:
-        - authorize audit
-        - record <lastAuditDate>
+         authorize audit;
+         record {lastAuditDate};
 
-on violated:
+on State.violated:
     final: true
 
-on terminated:
+on State.terminated:
     final: true

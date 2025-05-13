@@ -48,6 +48,12 @@ contract FSMContract {
         currentState = State.draft;
     }
 
+    function transferTo(address payable _to, uint256 _amount) internal {
+        require(address(this).balance >= _amount, "Insufficient balance.");
+        (bool success, ) = _to.call{value: _amount}("");
+        require(success, "Transfer failed.");
+    }
+
     function signAgreement() public {
         require(currentState == State.draft, "Invalid state transition.");
         if (msg.sender == partyA.wallet) {
@@ -106,8 +112,8 @@ contract FSMContract {
 
         require(address(this).balance >= shareA + shareB, "Insufficient contract balance.");
 
-        partyA.wallet.transfer(shareA);
-        partyB.wallet.transfer(shareB);
+        transferTo(payable(partyA.wallet),shareA);
+        transferTo(payable(partyB.wallet),shareB);
 
         emit revenue_distribution();
     }

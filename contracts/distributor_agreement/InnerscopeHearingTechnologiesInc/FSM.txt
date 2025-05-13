@@ -1,108 +1,107 @@
-contract initialization:
-    <partyA.name>: "Erchonia Corporation"
-    <partyB.name>: "InnerScope Hearing Technologies Inc(Distributor)"
-    <partyA.signed>: false
-    <partyB.signed>: false
-    <executionDate>: null
-    <endDate>： null
-    <effectivePeriod>: 3 * 365 days
-    <renewalPeriod>: 3 * 365 days
-    <performanceGoalsAgreed>: false
-    <terminationNoticePeriod>: 90 days
-    <terminationNoticeDate>: null
-    <territory>: "Defined in Exhibit B"
-    <exclusiveRights>: true
-    <minimumPerformanceCheck>: false
-    <writtenApprovalForCompetition>: false
-    <intellectualPropertyRights>: <partyA.name>
-    <trademarkUsage>: false
-    <isRenewed>: false
+[contract initialization]:
+    {partyA.name}: "Erchonia Corporation"
+    {partyB.name}: "InnerScope Hearing Technologies Inc(Distributor)"
+    {partyA.signed}: false
+    {partyB.signed}: false
+    {executionDate}: null
+    {endDate}： null
+    {effectivePeriod}: 3 * 365 days
+    {renewalPeriod}: 3 * 365 days
+    {performanceGoalsAgreed}: false
+    {terminationNoticePeriod}: 90 days
+    {terminationNoticeDate}: null
+    {territory}: "Defined in Exhibit B"
+    {exclusiveRights}: true
+    {minimumPerformanceCheck}: false
+    {writtenApprovalForCompetition}: false
+    {intellectualPropertyRights}: {partyA.name}
+    {trademarkUsage}: false
+    {isRenewed}: false
 
-state transitions:
-
-on draft:
+[all state transitions]:
+on State.drafted:
     initial: true
-    next_state: active
-    actor: Either Party
-    event: sign_agreement
+    next_state: State.active
+    actor: {partyA} or {partyB}
+    event: {sign_agreement}
     actions:
-        - update <partyA.signed> to true if current actor is partyA
-        - update <partyB.signed> to true if current actor is partyB
-        - if both <partyA.signed> and <partyB.signed>:
-            - update <executionDate> to current block timestamp
-            - update <endDate> as <executionDate> + <effectivePeriod>
+         update {partyA.signed} to true if current actor is {partyA};
+         update {partyB.signed} to true if current actor is {partyB};
+         if both {partyA.signed} and {partyB.signed}:
+             update {executionDate} to current block timestamp;
+             update {endDate} as {executionDate} + {effectivePeriod};
 
-on active:
-    event: evaluate_performance
-    actor: <partyA.name>
-    input: <performanceGoalsAgreed>
+on State.active:
+    event: {evaluate_performance}
+    actor: {partyA}
+    params: {performanceGoalsAgreed}
 
-on active:
-    event: check_renewal_eligibility
-    actor: Either Party
-    guards: (<performanceGoalsAgreed> is true) and within 90 days before <endDate>
+on State.active:
+    event: {check_renewal_eligibility}
+    actor: {partyA} or {partyB}
+    guards: ({performanceGoalsAgreed} is true) and within 90 days before {endDate}
     actions:
-        - update <isRenewed> as true
-        - update <endDate> as <endDate> + <renewalPeriod>
+         update {isRenewed} as true;
+         update {endDate} as {endDate} + {renewalPeriod};
 
-on active:
-    next_state: violated
-    event: check_minimum_performance
-    actor: <partyA.name>
-    input: <minimumPerformanceCheck>
-    guards: <minimumPerformanceCheck> is false
+on State.active:
+    next_state: State.violated
+    event: {check_minimum_performance}
+    actor: {partyA}
+    params: {minimumPerformanceCheck}
+    guards: {minimumPerformanceCheck} is false
     actions:
-        - update <exclusiveRights> to false
-        - record <violationDate> to current block timestamp
+         update {exclusiveRights} as false;
+         record {violationDate};
 
-on active:
-    event: acquire_approval_Competition
-    actor: <partyA.name>
-    input: <writtenApprovalForCompetition>
+on State.active:
+    event: {acquire_approval_Competition}
+    actor: {partyA}
+    params: {writtenApprovalForCompetition}
 
-on active:
-    next_state: violated
-    event: engage_competition
-    actor: <partyB.name>
-    guards: <writtenApprovalForCompetition> is false
+on State.active:
+    next_state: State.violated
+    event: {engage_competition}
+    actor: {partyB}
+    guards: {writtenApprovalForCompetition} is false
     actions:
-        - record <violationDate> to current block timestamp
+         record {violationDate};
 
-on active:
-    event: notify_termination
-    actor: Either Party
+on State.active:
+    event: {notify_termination}
+    actor: {partyA} or {partyB}
     actions:
-        - update <terminationNoticeDate> to current block timestamp
+         update {terminationNoticeDate} as current block timestamp;
 
-on active:
-    next_state: terminated
-    event: terminate_after_notice
-    guards: after <terminationNoticePeriod> of <terminationNoticeDate>
+on State.active:
+    next_state: State.terminated
+    event: {terminate_after_notice}
+    guards: after {terminationNoticePeriod} of {terminationNoticeDate}
     actions:
-        - update <terminationDate> to current block timestamp
+         update {terminationDate} as current block timestamp;
 
-on active:
-    event: report_product_improvement
-    actor: <partyB.name>
-    input: <improvementDetails>
+on State.active:
+    event: {report_product_improvement}
+    actor: {partyB}
+    params: {improvementDetails}
     actions:
-        - update <intellectualPropertyRights> to <partyA.name>
+         update {intellectualPropertyRights} to {partyA.name};
 
-on active:
-    event: acquire_approval_trademarkUsage
-    actor: <partyA.name>
-    input: <trademarkUsage>
+on State.active:
+    event: {acquire_approval_trademarkUsage}
+    actor: {partyA}
+    params: {trademarkUsage}
 
-on active:
-    event: trademark_usage_violation
-    next_state: violated
-    actor: <partyB.name>
-    guards: <trademarkUsage> is false
+on State.active:
+    next_state: State.violated
+    event: {trademark_usage_violation}
+    actor: {partyB}
+    guards: {trademarkUsage} is false
     actions:
-        - record <violationDate> to current block timestamp
+         record {violationDate};
 
-on terminated:
+on State.terminated:
     final: true
 
-on violated:
+on State.violated:
     final: true

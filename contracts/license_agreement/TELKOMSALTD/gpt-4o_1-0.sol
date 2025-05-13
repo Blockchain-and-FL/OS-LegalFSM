@@ -65,7 +65,7 @@ contract AgreementFSM {
         }
     }
 
-    function calculateRevenueShare(uint256 totalGrossRevenue, uint256 inputProcurementPercentage) public inState(State.Active) onlyParty(partyB.wallet) {
+    function calculateRevenueShare(uint256 totalGrossRevenue, uint256 inputProcurementPercentage) public inState(State.Active) onlyParty(partyB.wallet) payable {
         procurementPercentage = inputProcurementPercentage;
         if (procurementPercentage >= 60 && procurementPercentage <= 79) {
             revenueSharePercentage = 9;

@@ -1,182 +1,182 @@
-contract initialization:
-    <partyA.name>: "Bioeq IP AG"
-    <partyB.name>: "Coherus BioSciences, Inc."
-    <partyA.signed>: false
-    <partyB.signed>: false
-    <executionDate>: "2019-11-02"
-    <signDate>: null
-    <effectivePeriod>: 5 * 365 days
-    <isTerminated>: false
-    <terminationNoticePeriod>: 18 months
-    <terminationNoticeDate>: null
-    <terminationDate>: null
-    <marketShareRequirement>: 20%
-    <marketShareAchieved>: false
-    <competitiveProductSold>: false
-    <controlChange>: false
-    <isCompetitor>: false
-    <IPRights>: <partyA.name>
-    <transferStatus>: false
-    <auditStatus>: false
-    <royaltyRatePreSale>: 10%
-    <royaltyRatePostSale>: 15%
-    <firstSaleDate>: null
-    <minimumResourceCommitment>: true
-    <jointInventions>: false
-    <trademarkLicenseGranted>: false
-    <biologicsLicense>: partyB
-    <costPrice>: 500
-    <remedyDate>: null
+[contract initialization]:
+    {partyA.name}: "Bioeq IP AG"
+    {partyB.name}: "Coherus BioSciences, Inc."
+    {partyA.signed}: false
+    {partyB.signed}: false
+    {executionDate}: "20191102"
+    {signDate}: null
+    {effectivePeriod}: 5 * 365 days
+    {isTerminated}: false
+    {terminationNoticePeriod}: 18 months
+    {terminationNoticeDate}: null
+    {terminationDate}: null
+    {marketShareRequirement}: 20%
+    {marketShareAchieved}: false
+    {competitiveProductSold}: false
+    {controlChange}: false
+    {isCompetitor}: false
+    {IPRights}: {partyA.name}
+    {transferStatus}: false
+    {auditStatus}: false
+    {royaltyRatePreSale}: 10%
+    {royaltyRatePostSale}: 15%
+    {firstSaleDate}: null
+    {minimumResourceCommitment}: true
+    {jointInventions}: false
+    {trademarkLicenseGranted}: false
+    {biologicsLicense}: {partyB}
+    {costPrice}: 500
+    {remedyDate}: null
 
-on draft:
+[all state transitions]:
+on State.drafted:
     initial: true
-    next_state: active
-    actor: Either Party
-    event: sign_agreement
+    next_state: State.active
+    actor: {partyA} or {partyB}
+    event: {sign_agreement}
     actions:
-        - update <partyA.signed> to true if current actor is <partyA.name>
-        - update <partyB.signed> to true if current actor is <partyB.name>
-        - if both <partyA.signed> and <partyB.signed>:
-            - record <signDate>
-            - update <endDate> as <executionDate> + <effectivePeriod>
+         update {partyA.signed} to true if current actor is {partyA};
+         update {partyB.signed} to true if current actor is {partyB};
+         if both {partyA.signed} and {partyB.signed}:
+             record {signDate};
+             update {endDate} as {executionDate} + {effectivePeriod};
 
-on active:
-    event: record_first_sale
-    actor: partyB
-    guards: within <effectivePeriod> and <firstSaleDate> is null
-    actions: record <firstSaleDate>
+on State.active:
+    event: {record_first_sale}
+    actor: {partyB}
+    guards: within {effectivePeriod} and {firstSaleDate} is null
+    actions: record {firstSaleDate};
 
 
-on active:
-    event: check_market_share
-    actor: <partyA.name>
-    input: <marketShare>
-    guards: after <firstSaleDate>
+on State.active:
+    event: {check_market_share}
+    actor: {partyA}
+    params: {marketShare}
+    guards: after {firstSaleDate}
     actions:
-        if (<marketShare> < <marketShareRequirement>) and <remedyDate> is not null:
-            - record <remedyDate>
+        if ({marketShare} < {marketShareRequirement}) and {remedyDate} is not null:
+             record {remedyDate};
         else:
-            - update <marketShareAchieved> as true
+             update {marketShareAchieved} as true;
 
 
-on active:
-    next_state: terminated
-    event: check_remedy_period
-    actor: <partyA.name>
-    input: <marketShare>
-    guards: (after 3 months of <remedyDate>) and (<marketShare> < <marketShareRequirement>)
+on State.active:
+    next_state: State.terminated
+    event: {check_remedy_period}
+    actor: {partyA}
+    params: {marketShare}
+    guards: (after 3 months of {remedyDate}) and ({marketShare} < {marketShareRequirement})
     actions:
-        - record <terminationDate>
-        - update <isTerminated> as true
+         record {terminationDate};
+         update {isTerminated} as true;
 
-on active:
-    next_state: terminated
-    event: sell_competitive_product
-    actor: partyB
-    input: <competitiveProductSold>
-    guards: <competitiveProductSold> is true
+on State.active:
+    next_state: State.terminated
+    event: {sell_competitive_product}
+    actor: {partyB}
+    params: {competitiveProductSold}
+    guards: {competitiveProductSold} is true
     actions:
-        - update <isTerminated> as true
-        - record <terminationDate>
+         update {isTerminated} as true;
+         record {terminationDate};
 
-on active:
-    next_state: terminated
-    event: change_control
-    actor: partyB
-    input: <controlChanged>, <isCompetitor>
-    guards: <controlChanged> is true and <isCompetitor> is true
+on State.active:
+    next_state: State.terminated
+    event: {change_control}
+    actor: {partyB}
+    params: {controlChanged}, {isCompetitor}
+    guards: {controlChanged} is true and {isCompetitor} is true
     actions:
-        - update <isTerminated> as true
-        - record <terminationDate>
+         update {isTerminated} as true;
+         record {terminationDate};
 
-on active:
-    event: pay_royalty
-    actor: partyB
-    input: <saleAmount>
-    guards: after <executionDate>
+on State.active:
+    event: {pay_royalty}
+    actor: {partyB}
+    params: {saleAmount}
+    guards: after {executionDate}
     actions:
-        - if <firstSaleDate> is null:
-            - record <firstSaleDate>
-            - calculate royalty as <saleAmount> * <royaltyRatePreSale>
-        - else:
-            - calculate royalty as <saleAmount> * <royaltyRatePostSale>
-        - transfer royalty to partyA
+         if {firstSaleDate} is null:
+             record {firstSaleDate};
+             calculate {royalty} as {saleAmount} * {royaltyRatePreSale};
+         else:
+             calculate {royalty} as {saleAmount} * {royaltyRatePostSale};
+         transfer {royalty} to {partyA};
 
-on active:
-    event: conduct_audit
-    actor: partyA
-    guards: after <executionDate> and within <effectivePeriod>
+on State.active:
+    event: {conduct_audit}
+    actor: {partyA}
+    guards: after {executionDate} and within {effectivePeriod}
     actions:
-        - update <auditStatus> as true
+         update {auditStatus} as true;
 
 
-on active:
-    event: create_joint_invention
-    actor: Either Party
-    guards: after <executionDate> and within <effectivePeriod>
+on State.active:
+    event: {create_joint_invention}
+    actor: {partyA} or {partyB}
+    guards: after {executionDate} and within {effectivePeriod}
     actions:
-        - update <jointInventions> as true
-        - grant non-exclusive, royalty-free, global license to both parties
+         update {jointInventions} as true;
+         grant nonexclusive, royaltyfree, global license to both parties;
 
-on terminated:
-    event: grant_trademark_license
-    actor: partyB
-    guards: <isTerminated> is true and <trademarkLicenseGranted> is false
+on State.terminated:
+    event: {grant_trademark_license}
+    actor: {partyB}
+    guards: {isTerminated} is true and {trademarkLicenseGranted} is false
     actions:
-        - update <trademarkLicenseGranted> as true
-        - grant trademark license to partyA
+         update {trademarkLicenseGranted} as true;
+         grant trademark license to {partyA};
 
 
-on active:
-    event: notify_termination
-    actor: Either Party
-    guards: before <terminationNoticePeriod> of <endDate> and (after 12 months of <firstSaleDate>)
-    actions: record <terminationNoticeDate>
+on State.active:
+    event: {notify_termination}
+    actor: {partyA} or {partyB}
+    guards: before {terminationNoticePeriod} of {endDate} and (after 12 months of {firstSaleDate})
+    actions: record {terminationNoticeDate};
 
 
-on active:
-    next_state: terminated
-    event: terminate_agreement
-    guards: before <endDate> and <terminationNoticeDate> is not null
+on State.active:
+    next_state: State.terminated
+    event: {terminate_agreement}
+    guards: before {endDate} and {terminationNoticeDate} is not null
     actions:
-        - record <terminationDate>
-        - update <isTerminated> as true
+         record {terminationDate};
+         update {isTerminated} as true;
 
-on terminated:
+on State.terminated:
     final: true
-    event: transfer_biologics_license
-    actor: <partyB.name>
-    guards: within 30 days of <terminationDate>
+    event: {transfer_biologics_license}
+    actor: {partyB}
+    guards: within 30 days of {terminationDate}
     actions:
-        - update <biologicsLicense> as partyA
+         update {biologicsLicense} as {partyA};
 
 
-on terminated:
-    event: handle_inventory
-    actor: <partyB.name>
-    input: <inventoryDecision>, <inventoryQuantity>
-    guards:
+on State.terminated:
+    event: {handle_inventory}
+    actor: {partyB}
+    params: {inventoryDecision}, {inventoryQuantity}
     actions:
-        -if (within 45 days after <terminationDate>):
-            - if <inventoryDecision> is "sell":
-                - allow <partyB.name> to continue sales for 45 days
-                - after 45 days, update <inventoryStatus> to "expired"
-            - if <inventoryDecision> is "transfer":
-                - transfer <inventoryQuantity> * <costPrice> to partyA
-                - update <inventoryStatus> to "transferred"
+        if (within 45 days after {terminationDate}):
+             if {inventoryDecision} is "sell":
+                 allow {partyB} to continue sales for 45 days;
+                 after 45 days, update {inventoryStatus} to "expired";
+             if {inventoryDecision} is "transfer":
+                 transfer {inventoryQuantity} * {costPrice} to {partyA};
+                 update {inventoryStatus} to "transferred";
 
 
-on active:
-    next_state: violated
-    event: poach_employee
-    actor: Either Party
-    input: <isHiredEmployee>
-    guards: within 8 years of <executionDate> and <isHiredEmployee> is true
+on State.active:
+    next_state: State.violated
+    event: {poach_employee}
+    actor: {partyA} or {partyB}
+    params: {isHiredEmployee}
+    guards: within 8 years of {executionDate} and {isHiredEmployee} is true
     actions:
-        - record <violationDate>
-        - update <violationDetails> to "Violation of no-poach clause"
+         record {violationDate};
+         update {violationDetails} to "Violation of nopoach clause";
 
-on violated:
+on State.violated:
     final: true
 
 

@@ -14,7 +14,7 @@ contract MultiPartyAgreementFSM {
     Party public partyB;
 
     // Contract states
-    enum State { Draft, Active, Terminated, Violated }
+    enum State { Drafted, Active, Terminated, Violated }
     State public currentState;
 
     // Timestamps and durations
@@ -69,7 +69,7 @@ contract MultiPartyAgreementFSM {
     constructor(address _partyA, string memory _nameA, address _partyB, string memory _nameB) {
         partyA = Party(_nameA, _partyA, false);
         partyB = Party(_nameB, _partyB, false);
-        currentState = State.Draft;
+        currentState = State.Drafted;
         executionDate = 1572652800; // 2019-11-02
         effectivePeriod = 5 * 365 days;
         terminationNoticePeriod = 18 months;
@@ -90,7 +90,7 @@ contract MultiPartyAgreementFSM {
         _;
     }
 
-    function signAgreement() external onlyInState(State.Draft) onlyParty {
+    function signAgreement() external onlyInState(State.Drafted) onlyParty {
         if (msg.sender == partyA.wallet) {
             partyA.signed = true;
         } else if (msg.sender == partyB.wallet) {
@@ -102,7 +102,7 @@ contract MultiPartyAgreementFSM {
         if (partyA.signed && partyB.signed) {
             signDate = block.timestamp;
             currentState = State.Active;
-            emit StateTransition(State.Draft, State.Active);
+            emit StateTransition(State.Drafted, State.Active);
         }
     }
 
@@ -165,7 +165,7 @@ contract MultiPartyAgreementFSM {
         emit StateTransition(State.Active, State.Terminated);
     }
 
-    function payRoyalty(uint saleAmount) external onlyInState(State.Active) {
+    function payRoyalty(uint saleAmount) external onlyInState(State.Active) payable {
         require(msg.sender == partyB.wallet, "Unauthorized actor.");
         require(block.timestamp > executionDate, "Cannot pay royalty yet.");
 
@@ -246,7 +246,7 @@ contract MultiPartyAgreementFSM {
         emit TransferBiologicsLicense();
     }
 
-    function handleInventory(string memory inventoryDecision, uint inventoryQuantity) external onlyInState(State.Terminated) {
+    function handleInventory(string memory inventoryDecision, uint inventoryQuantity) external onlyInState(State.Terminated) payable {
         require(msg.sender == partyB.wallet, "Unauthorized actor.");
 
         if (block.timestamp <= terminationDate + 45 days) {
@@ -264,7 +264,7 @@ contract MultiPartyAgreementFSM {
     }
 
     function poachEmployee(bool isHiredEmployee) external onlyParty {
-        require(currentState == State.Active || currentState == State.Violated, "Invalid state for poaching.");
+        require(currentState == State.Active, "Invalid state for poaching.");
         require(block.timestamp <= executionDate + 8 * 365 days, "No-poach clause period expired.");
         require(isHiredEmployee, "No employee poached.");
 

@@ -63,7 +63,6 @@ def compare_contracts_in_directory(directory):
     # Define the three generated code filenames for comparison
     generated_files = [
         'llama3_generated_code.sol',
-        # 'gpt-4_generated_code.sol',
         'gemini-1.5-pro_generated_code.sol',
         'gpt-4o_generated_code.sol'
     ]

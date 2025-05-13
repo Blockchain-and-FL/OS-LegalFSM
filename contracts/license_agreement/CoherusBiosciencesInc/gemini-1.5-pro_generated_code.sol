@@ -1,8 +1,7 @@
 pragma solidity ^0.8.0;
 
-enum State { draft, active, terminated, violated }
-
 contract BioeqCoherusAgreement {
+    enum State { drafted, active, terminated, violated }
 
     // Contract Parties
     struct Party {
@@ -77,7 +76,7 @@ contract BioeqCoherusAgreement {
         effectivePeriod = 5 * 365 days;
         IPRights = partyA.name;
         biologicsLicense = partyB.wallet;// initializing biologicsLicense to partyB
-        currentState = State.draft;
+        currentState = State.drafted;
     }
 
      function transferTo(address payable _to, uint256 _amount) internal {
@@ -94,9 +93,9 @@ contract BioeqCoherusAgreement {
         partyB.wallet = _wallet;
     }
 
-    // Function for the "draft" state
+    // Function for the "drafted" state
     function signAgreement() public {
-        require(currentState == State.draft, "Invalid state transition.");
+        require(currentState == State.drafted, "Invalid state transition.");
         require(msg.sender == partyA.wallet || msg.sender == partyB.wallet, "Unauthorized party.");
 
         if (msg.sender == partyA.wallet) {
@@ -109,7 +108,7 @@ contract BioeqCoherusAgreement {
             signDate = block.timestamp;
             endDate = executionDate + effectivePeriod;
             currentState = State.active;
-            emit StateTransition(State.draft, State.active);
+            emit StateTransition(State.drafted, State.active);
 
         }
         emit sign_agreement();
@@ -132,7 +131,7 @@ contract BioeqCoherusAgreement {
         require(msg.sender == partyA.wallet, "Unauthorized party.");
         require(firstSaleDate != 0, "First sale has not occurred yet.");
 
-        if (marketShare < marketShareRequirement && remedyDate == 0) {
+        if (marketShare < marketShareRequirement && remedyDate != 0) {
             remedyDate = block.timestamp;
         } else {
             marketShareAchieved = true;
@@ -187,7 +186,7 @@ contract BioeqCoherusAgreement {
 
     }
 
-    function payRoyalty(uint256 saleAmount) public {
+    function payRoyalty(uint256 saleAmount) public payable {
         require(currentState == State.active, "Invalid state transition.");
         require(msg.sender == partyB.wallet, "Unauthorized party.");
         require(block.timestamp >= executionDate, "Agreement not yet executed.");
@@ -266,7 +265,7 @@ contract BioeqCoherusAgreement {
         emit transfer_biologics_license();
     }
 
-    function handleInventory(string memory inventoryDecision, uint inventoryQuantity) public {
+    function handleInventory(string memory inventoryDecision, uint inventoryQuantity) public payable {
         require(currentState == State.terminated, "Invalid state transition.");
         require(msg.sender == partyB.wallet, "Unauthorized party.");
         require(terminationDate != 0 && block.timestamp <= terminationDate + 45 days, "Outside the valid inventory handling period.");

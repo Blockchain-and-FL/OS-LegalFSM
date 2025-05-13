@@ -76,7 +76,7 @@ contract AgreementFSM {
         emit SignAgreement();
     }
 
-    function calculateRevenueShare(uint256 totalGrossRevenue, uint256 _procurementPercentage) public onlyPartyB {
+    function calculateRevenueShare(uint256 totalGrossRevenue, uint256 _procurementPercentage) public onlyPartyB payable {
         require(currentState == State.Active, "Invalid state transition.");
         if (_procurementPercentage >= 60 && _procurementPercentage <= 79) {
             revenueSharePercentage = 9;

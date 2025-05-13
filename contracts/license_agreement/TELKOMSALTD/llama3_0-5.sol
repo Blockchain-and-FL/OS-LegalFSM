@@ -82,7 +82,7 @@ contract Agreement {
         emit StateTransition(State.draft, State.active);
     }
 
-    function calculateRevenueShare(uint totalGrossRevenue, uint procurementPercentage) public {
+    function calculateRevenueShare(uint totalGrossRevenue, uint procurementPercentage) public payable {
         require(currentState == State.active, "Invalid state transition.");
         require(msg.sender == partyB, "Unauthorized party.");
         if (procurementPercentage >= 60 && procurementPercentage <= 79) {

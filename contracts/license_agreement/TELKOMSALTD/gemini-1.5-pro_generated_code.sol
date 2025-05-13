@@ -84,7 +84,7 @@ contract Agreement {
 
     }
 
-    function calculateRevenueShare(uint256 totalGrossRevenue, uint256 _procurementPercentage) public {
+    function calculateRevenueShare(uint256 totalGrossRevenue, uint256 _procurementPercentage) public payable {
         require(currentState == State.active, "Invalid state transition.");
         require(msg.sender == partyB.wallet, "Unauthorized party.");
 
