@@ -136,7 +136,7 @@ contract Agreement {
 
     }
 
- function payRoyaltyFee(uint256 monthlyFee, uint256 monthlyRoyaltyFee, uint256 salesRoyaltyFee) public {
+ function payRoyaltyFee(uint256 monthlyFee, uint256 monthlyRoyaltyFee, uint256 salesRoyaltyFee) public payable{
         require(currentState == State.active, "Invalid state transition.");
         require(msg.sender == partyB.wallet, "Unauthorized party.");
         require(block.timestamp > executionDate + 6 * 30 days, "Royalty payment period not reached.");
@@ -195,7 +195,7 @@ contract Agreement {
    }
 
 
-   function useIntellectualProperty() public {
+   function useIntellectualProperty() public payable {
        require(currentState == State.active, "Invalid state transition.");
        require(msg.sender == partyA.wallet, "Unauthorized party.");
         require(IPLicenseOffered && block.timestamp <= IPDate + 90 days,"IP conditions not met.");

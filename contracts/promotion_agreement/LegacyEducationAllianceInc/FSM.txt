@@ -1,112 +1,116 @@
-contract initialization:
-    <partyA.name>: "T&B"
-    <partyB.name>: "LEA"
-    <partyA.signed>: false
-    <partyB.signed>: false
-    <executionDate>: "2023-12-23"
-    <effectivePeriod>: 5 * 365 days
-    <isRenewed>: false
-    <renewPeriod>: 5 * 365 days
-    <terminationNoticePeriod>: 90 days
-    <terminationNoticeDate>: null
-    <terminationDate>: null
-    <minimumRoyaltyFee>: 200000 USD
-    <royaltyPaymentHistory>: []
-    <violationDetails>: ""
-    <violationDate>: null
-    <isTerminated>: false
-    <guaranteedSalesTarget>: 1000000
-    <insuranceCoverageRequired>: 10000000 USD
-    <actualSales>: 0
-    <developmentCost>: 0
+[contract initialization]:
+    {partyA.name}: "T&B"
+    {partyB.name}: "LEA"
+    {partyA.signed}: false
+    {partyB.signed}: false
+    {executionDate}: "2023-12-23"
+    {effectivePeriod}: 5 * 365 days
+    {isRenewed}: false
+    {renewPeriod}: 5 * 365 days
+    {terminationNoticePeriod}: 90 days
+    {terminationNoticeDate}: null
+    {terminationDate}: null
+    {minimumRoyaltyFee}: 200000
+    {royaltyPaymentHistory}: []
+    {violationDetails}: ""
+    {violationDate}: null
+    {isTerminated}: false
+    {guaranteedSalesTarget}: 1000000
+    {insuranceCoverageRequired}: 10000000
+    {actualSales}: 0
+    {developmentCost}: 0
+    {IPDate}: null
 
-on draft:
+
+[all state transitions]:
+on drafted:
     initial: true
     next_state: active
-    actor: Either Party
-    event: sign_agreement
+    actor: {partyA} or {partyB}
+    event: {sign_agreement}
     actions:
-        - update <partyA.signed> to true if current actor is <partyA.name>
-        - update <partyB.signed> to true if current actor is <partyB.name>
-        - if both <partyA.signed> and <partyB.signed>:
-            - update <endDate> as <executionDate> + <effectivePeriod>
+        update {partyA.signed} to true if current actor is {partyA};
+        update {partyB.signed} to true if current actor is {partyB};
+        if both {partyA.signed} and {partyB.signed}:
+            update {endDate} as {executionDate} + {effectivePeriod};
 
 on active:
-    event: contract_renewal_check
-    guards: after <endDate> and <isTerminated> is false
+    event: {contract_renewal_check}
+    guards: after {endDate} and {isTerminated} is false
     actions:
-        - update <isRenewed> as true
-        - update <endDate> as <endDate> + <renewPeriod>
+        update {isRenewed} as true;
+        update {endDate} as {endDate} + {renewPeriod};
 
 on active:
-    event: notify_termination
-    actor: Either Party
-    guards: before <terminationNoticePeriod> of <endDate>
-    actions: update <terminationNoticeDate> to current block timestamp
-
-on active:
-    next_state: terminated
-    event: terminate_agreement
-    guards: before <endDate> and <terminationNoticeDate> is not null
-    actions:
-        - record <terminationDate>
-        - update <isTerminated> as true
+    event: {notify_termination}
+    actor: {partyA} or {partyB}
+    guards: before {terminationNoticePeriod} of {endDate}
+    actions: update {terminationNoticeDate} to current block timestamp;
 
 on active:
     next_state: terminated
-    event: breach_sales_target
-    actor: <partyA.name>
-    input: <actualSales>
-    guards: after <executionDate> + 365 days and <actualSales> < <guaranteedSalesTarget>
+    event: {terminate_agreement}
+    guards: before {endDate} and {terminationNoticeDate} is not null
     actions:
-        - update <isTerminated> as true
-        - record <terminationDate>
-
-on active:
-    event: pay_royalty_fee
-    actor: <partyB.name>
-    input: <monthlyFee>, <monthlyRoyaltyFee>, <salesRoyaltyFee>
-    guards: after 6 * 30 days of <executionDate>
-    actions:
-        if <monthlyFee> > (<monthlyRoyaltyFee>, <salesRoyaltyFee>, <minimumRoyaltyFee>)
-            - transfer <monthlyFee> to partyA
-        - record <monthlyFee> in <royaltyPaymentHistory>
+        record {terminationDate};
+        update {isTerminated} as true;
 
 on active:
     next_state: terminated
-    event: notify_termination
-    actor: <partyA.name>
-    guards: <royaltyPaymentHistory> for past continuous 6 months < <minimumRoyaltyFee>
+    event: {breach_sales_target}
+    actor: {partyA}
+    params: {actualSales}
+    guards: after {executionDate} + 365 days and {actualSales} < {guaranteedSalesTarget}
     actions:
-        - record <terminationDate>
-        - update <isTerminated> as true
+        update {isTerminated} as true;
+        record {terminationDate};
 
 on active:
-    event: offer_ip_license
-    actor: <partyB.name>
-    input: <IPDetails>, <developmentCost>
-    guards: during <effectivePeriod>
+    event: {pay_royalty_fee}
+    actor: {partyB}
+    params: {monthlyFee}, {monthlyRoyaltyFee}, {salesRoyaltyFee}
+    guards: after 6 * 30 days of {executionDate}
     actions:
-        - update <IPLicenseOffered> to true
-        - record <IPDate>
+        if {monthlyFee} > ({monthlyRoyaltyFee}, {salesRoyaltyFee}, {minimumRoyaltyFee})
+            transfer {monthlyFee} to {partyA};
+        record {monthlyFee} in {royaltyPaymentHistory};
+
+on active:
+    next_state: terminated
+    event: {notify_termination}
+    actor: {partyA}
+    guards: ({royaltyPaymentHistory}  < {minimumRoyaltyFee}) for past continuous 6 months
+    actions:
+        record {terminationDate};
+        update {isTerminated} as true;
+
+on active:
+    event: {offer_ip_license}
+    actor: {partyB}
+    params: {IPDetails}, {developmentCost}
+    guards: during {effectivePeriod}
+    actions:
+        update {IPLicenseOffered} to true;
+        record {IPDate};
 
 
 on active:
-    event: use_intellectual_property
-    actor: <partyA.name>
-    guards: <IPLicenseOffered> is true and within 90 days of <IPDate>
+    event: {use_intellectual_property}
+    actor: {partyA}
+    guards: {IPLicenseOffered} is true and within 90 days of {IPDate}
     actions:
-        - transfer <developmentCost> to partyB
+        transfer {developmentCost} to {partyB}
 
 
 on active:
-    event: provide_insurance_proof
-    actor: <partyB.name>
-    input: <insuranceProof>, <insuranceCoverage>
-    guards: <insuranceCoverage> >= <insuranceCoverageRequired>
+    event: {provide_insurance_proof}
+    actor: {partyB}
+    params: {insuranceProof}, {insuranceCoverage}
+    guards: {insuranceCoverage} >= {insuranceCoverageRequired}
     actions:
-        - update <insuranceProof>
+        update {insuranceProof};
 
 
 on terminated:
     final: true
+

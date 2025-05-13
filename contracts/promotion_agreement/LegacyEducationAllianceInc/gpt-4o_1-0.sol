@@ -80,7 +80,7 @@ contract FSMContract {
         emit StateTransition(State.Active, State.Terminated);
     }
 
-    function payRoyaltyFee(uint256 monthlyFee, uint256 monthlyRoyaltyFee, uint256 salesRoyaltyFee) public onlyState(State.Active) {
+    function payRoyaltyFee(uint256 monthlyFee, uint256 monthlyRoyaltyFee, uint256 salesRoyaltyFee) public onlyState(State.Active) payable {
         require(msg.sender == partyBWallet, "Unauthorized actor.");
         require(block.timestamp > executionDate + (6 * 30 days), "Royalty period not yet concluded.");
         
@@ -112,7 +112,7 @@ contract FSMContract {
         IPDate = block.timestamp;
     }
 
-    function useIntellectualProperty() public onlyState(State.Active) {
+    function useIntellectualProperty() public onlyState(State.Active) payable {
         require(msg.sender == partyAWallet, "Unauthorized actor.");
         require(IPLicenseOffered, "No IP license offered.");
         require(block.timestamp <= IPDate + 90 days, "IP usage period expired.");

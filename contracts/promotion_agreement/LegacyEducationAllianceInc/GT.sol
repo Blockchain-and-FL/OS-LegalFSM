@@ -2,7 +2,7 @@
 pragma solidity ^0.8.0;
 
 contract FSMContract {
-    enum State { draft, active, terminated }
+    enum State { drafted, active, terminated }
     State public currentState;
 
     struct Party {
@@ -62,11 +62,12 @@ contract FSMContract {
         minimumRoyaltyFee = 200000 * 1e18;
         guaranteedSalesTarget = 1000000;
         insuranceCoverageRequired = 10000000 * 1e18;
-        currentState = State.draft;
+        currentState = State.drafted;
     }
 
-    function signAgreement() public onlyEitherParty {
-        require(currentState == State.draft, "Invalid state transition.");
+    function signAgreement() public {
+        require(currentState == State.drafted, "Invalid state transition.");
+        require(msg.sender == partyA.wallet || msg.sender == partyB.wallet, "Unauthorized party.");
 
         if (msg.sender == partyA.wallet) {
             partyA.signed = true;
@@ -78,7 +79,7 @@ contract FSMContract {
             endDate = executionDate + effectivePeriod;
             currentState = State.active;
             emit SignAgreement();
-            emit StateTransition(State.draft, State.active);
+            emit StateTransition(State.drafted, State.active);
         }
     }
 
@@ -92,8 +93,9 @@ contract FSMContract {
         emit ContractRenewalCheck();
     }
 
-    function notifyTermination() public onlyEitherParty {
+    function notifyTermination() public {
         require(currentState == State.active, "Invalid state.");
+        require(msg.sender == partyA.wallet || msg.sender == partyB.wallet, "Unauthorized party.");
         require(block.timestamp <= endDate - terminationNoticePeriod, "Termination notice period passed.");
 
         terminationNoticeDate = block.timestamp;
@@ -155,7 +157,7 @@ contract FSMContract {
         emit StateTransition(State.active, State.terminated);
     }
 
-    function offerIPLicense(string memory IPDetails, uint devCost) public onlyEitherParty {
+    function offerIPLicense(string memory IPDetails, uint devCost) public {
         require(currentState == State.active, "Invalid state.");
         require(msg.sender == partyB.wallet, "Unauthorized party.");
         require(block.timestamp <= executionDate + effectivePeriod, "Effective period ended.");

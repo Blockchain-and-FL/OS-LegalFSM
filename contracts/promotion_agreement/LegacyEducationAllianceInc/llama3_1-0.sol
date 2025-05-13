@@ -111,7 +111,7 @@ contract Agreement {
         emit StateTransition(State.active, State.terminated);
     }
 
-    function payRoyaltyFee(uint _monthlyFee, uint _monthlyRoyaltyFee, uint _salesRoyaltyFee) public onlyPartyB {
+    function payRoyaltyFee(uint _monthlyFee, uint _monthlyRoyaltyFee, uint _salesRoyaltyFee) public onlyPartyB payable {
         require(currentState == State.active, "Invalid state transition.");
         require(block.timestamp > executionDate + 6 * 30 days, "Royalty fee payment not due yet.");
         if (_monthlyFee > _monthlyRoyaltyFee && _monthlyFee > _salesRoyaltyFee && _monthlyFee > minimumRoyaltyFee) {
@@ -140,7 +140,7 @@ contract Agreement {
         emit offer_ip_license();
     }
 
-    function useIntellectualProperty() public onlyPartyA {
+    function useIntellectualProperty() public onlyPartyA payable {
         require(currentState == State.active, "Invalid state transition.");
         require(IPLicenseOffered, "IP license not offered.");
         require(block.timestamp < IPDate + 90 days, "IP usage period passed.");

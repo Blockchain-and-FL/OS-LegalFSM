@@ -122,7 +122,7 @@ contract Agreement {
         emit StateTransition(State.active, State.terminated);
     }
 
-    function payRoyaltyFee(uint _monthlyFee, uint _monthlyRoyaltyFee, uint _salesRoyaltyFee) public {
+    function payRoyaltyFee(uint _monthlyFee, uint _monthlyRoyaltyFee, uint _salesRoyaltyFee) public payable {
         require(currentState == State.active, "Invalid state transition.");
         require(msg.sender == partyB, "Unauthorized party.");
         require(block.timestamp > executionDate + 6 * 30 days, "Royalty fee not yet due.");
@@ -159,7 +159,7 @@ contract Agreement {
         emit offer_ip_license();
     }
 
-    function useIntellectualProperty() public {
+    function useIntellectualProperty() public payable {
         require(currentState == State.active, "Invalid state transition.");
         require(msg.sender == partyA, "Unauthorized party.");
         require(IPLicenseOffered, "IP license not yet offered.");

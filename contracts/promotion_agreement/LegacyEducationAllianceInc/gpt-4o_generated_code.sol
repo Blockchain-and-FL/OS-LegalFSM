@@ -125,7 +125,7 @@ contract FSMContract {
         emit StateTransition(State.Active, State.Terminated);
     }
 
-    function payRoyaltyFee(uint monthlyFee, uint monthlyRoyaltyFee, uint salesRoyaltyFee) public {
+    function payRoyaltyFee(uint monthlyFee, uint monthlyRoyaltyFee, uint salesRoyaltyFee) public payable {
         require(currentState == State.Active, "Invalid state.");
         require(msg.sender == partyB.wallet, "Unauthorized party.");
         require(block.timestamp > executionDate + 6 * 30 days, "Time condition not met.");
@@ -166,7 +166,7 @@ contract FSMContract {
         emit OfferIPLicense();
     }
 
-    function useIntellectualProperty() public {
+    function useIntellectualProperty() public payable {
         require(currentState == State.Active, "Invalid state.");
         require(msg.sender == partyA.wallet, "Unauthorized party.");
         require(IPLicenseOffered, "IP License not offered.");
